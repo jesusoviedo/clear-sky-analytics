@@ -1,0 +1,10 @@
+clear_sky_py:            
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "md:clear_sky_py"
+      schema: main
+      threads: 4
+      settings:
+        TimeZone: UTC  
