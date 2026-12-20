@@ -1,6 +1,7 @@
 # Marts
 
 Modelos de la capa marts de dbt: el Star Schema (Kimball) del caso de uso.
+Se materializan como tablas en el schema `marts`; la documentación y los tests están en [_marts.yml](_marts.yml).
 
 Hay dos procesos de negocio, el pronóstico del tiempo y el acercamiento de asteroides, así que hay dos tablas de hechos. Las une `dim_fecha`, una dimensión conformada: los dos hechos apuntan a la misma fila cuando ocurren en la misma hora UTC, y eso permite cruzarlos (drill-across).
 
@@ -9,10 +10,10 @@ Hay dos procesos de negocio, el pronóstico del tiempo y el acercamiento de aste
 | Modelo | Grano y decisiones |
 |---|---|
 | `fct_pronostico_por_ciudad` | Una fila = ciudad × hora pronosticada × `fecha_extraccion`. Medidas sin agregar: `temperatura_celsius`, `precipitacion_mm` y `nubosidad_pct`. `es_cielo_despejado` se calcula al cargar. |
-| `fct_acercamiento_asteroide` | Una fila = un acercamiento de un asteroide según una extracción. `id_fecha` sale de truncar a la hora el acercamiento en UTC. Medidas: `distancia_minima_km` y `velocidad_relativa_kmh`. Se guardan todas las versiones. |
-| `dim_fecha` | Una fila por hora UTC. PK `id_fecha` = `AAAAMMDDHH`, calculada del timestamp. Tiene `fecha_utc`, `hora_utc`, `fecha_hora_local`, `es_ventana_observacion` y `fecha_noche`. |
-| `dim_ciudad` | Una fila por ciudad. `id_ciudad` = hash del nombre en minúsculas. Tiene latitud, longitud y `elevacion_m`. |
-| `dim_asteroide` | SCD tipo 2: NASA refina diámetro, magnitud y marcas de peligro y Sentry. PK `sk_asteroide` = hash(`id_asteroide` + `vigente_desde`). Tiene `vigente_desde`, `vigente_hasta` (9999-12-31 para la versión vigente) y `es_actual`. |
+| `fct_acercamiento_asteroide` | Una fila = un acercamiento de un asteroide según una extracción. `id_fecha` sale de truncar a la hora el acercamiento en UTC. Apunta a la versión de `dim_asteroide` vigente en su `fecha_extraccion`. Medidas: `distancia_minima_km` y `velocidad_relativa_kmh`. Se guardan todas las versiones. |
+| `dim_fecha` | Una fila por hora UTC. Sale de `int_horas_utc`, una serie continua que cubre las horas de las dos fuentes. PK `id_fecha` = `AAAAMMDDHH`, calculada del timestamp. Tiene `fecha_utc`, `hora_utc`, `fecha_hora_local`, `es_ventana_observacion` y `fecha_noche`. |
+| `dim_ciudad` | Una fila por ciudad. `id_ciudad` = hash md5 del nombre en minúsculas. Tiene latitud, longitud y `elevacion_m`. |
+| `dim_asteroide` | Sale de `int_asteroide_versiones`. SCD tipo 2: NASA refina diámetro, magnitud y marcas de peligro y Sentry. PK `sk_asteroide` = md5(`id_asteroide` + `vigente_desde`). Tiene `vigente_desde`, `vigente_hasta` (9999-12-31 para la versión vigente) y `es_actual`. |
 
 ## Reglas de negocio
 

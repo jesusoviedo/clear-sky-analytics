@@ -69,14 +69,14 @@ uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
 | T5.1 | Proyecto dbt (v2): [dbt_project.yml](clear_sky_py/dbt_project.yml), [profiles.yml](clear_sky_py/profiles.yml) |
 | T5.2 | [stg_open_meteo__prediccion.sql](clear_sky_py/models/staging/stg_open_meteo__prediccion.sql), [stg_nasa_neows__acercamiento_asteroide.sql](clear_sky_py/models/staging/stg_nasa_neows__acercamiento_asteroide.sql) |
 | T5.3 | [int_asteroide_versiones.sql](clear_sky_py/models/intermediate/int_asteroide_versiones.sql), [int_horas_utc.sql](clear_sky_py/models/intermediate/int_horas_utc.sql) |
-| T5.4 | Pendiente (Star Schema en `clear_sky_py/models/marts/`) |
+| T5.4 | Star Schema: [dim_ciudad.sql](clear_sky_py/models/marts/dim_ciudad.sql), [dim_fecha.sql](clear_sky_py/models/marts/dim_fecha.sql), [dim_asteroide.sql](clear_sky_py/models/marts/dim_asteroide.sql), [fct_pronostico_por_ciudad.sql](clear_sky_py/models/marts/fct_pronostico_por_ciudad.sql), [fct_acercamiento_asteroide.sql](clear_sky_py/models/marts/fct_acercamiento_asteroide.sql) |
 | T5.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml) |
 | T5.6 | Pendiente (captura en `docs/img/`) |
 | T6.1 | Pendiente (`packages.yml`) |
-| T6.2 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml) |
+| T6.2 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
 | T6.3 | Pendiente |
 | T6.4 | [assert_om_hourly_units_esperadas.sql](clear_sky_py/tests/assert_om_hourly_units_esperadas.sql) (falta un segundo test) |
-| T6.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml) (falta marts) |
+| T6.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
 | T6.6 | Pendiente (captura en `docs/img/`) |
 
 ## Capturas

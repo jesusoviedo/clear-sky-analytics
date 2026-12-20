@@ -1,0 +1,150 @@
+version: 2
+
+models:
+  - name: dim_ciudad
+    description: Una fila por ciudad. Dimensión del pronóstico.
+    columns:
+      - name: id_ciudad
+        description: PK. Hash md5 del nombre de la ciudad en minúsculas.
+        data_tests: [unique, not_null]
+      - name: ciudad
+        description: Nombre de la ciudad.
+        data_tests: [unique, not_null]
+      - name: latitud
+        description: Latitud del punto de grilla de Open-Meteo, no la pedida.
+      - name: longitud
+        description: Longitud del punto de grilla de Open-Meteo, no la pedida.
+      - name: elevacion_m
+        description: Elevación en metros del punto de grilla.
+
+  - name: dim_fecha
+    description: >
+      Dimensión conformada: una fila por hora UTC. La comparten los dos hechos y permite
+      cruzarlos (drill-across). Hora local de Paraguay = UTC−3.
+    columns:
+      - name: id_fecha
+        description: PK. Hora UTC con formato AAAAMMDDHH, calculada del timestamp.
+        data_tests: [unique, not_null]
+      - name: fecha_utc
+        description: Fecha UTC.
+      - name: hora_utc
+        description: Hora UTC (0 a 23).
+      - name: fecha_hora_local
+        description: Fecha y hora local de Paraguay (UTC−3).
+      - name: es_ventana_observacion
+        description: >
+          Verdadero si la hora local es >= 20 o <= 5, comparando la hora entera:
+          la de las 05:00 entra y la de las 06:00 no.
+        data_tests: [not_null]
+      - name: fecha_noche
+        description: >
+          Noche a la que pertenece la hora: si la hora local es < 12, fecha local − 1 día.
+          Así una noche no queda partida en dos fechas.
+        data_tests: [not_null]
+
+  - name: dim_asteroide
+    description: >
+      SCD tipo 2: una fila por versión de un asteroide. NASA refina con nuevas
+      observaciones el diámetro, la magnitud y las marcas de peligro y Sentry.
+    columns:
+      - name: sk_asteroide
+        description: PK. Clave surrogada = hash md5 de id_asteroide + vigente_desde; nunca cambia.
+        data_tests: [unique, not_null]
+      - name: id_asteroide
+        description: Clave natural del asteroide en NeoWs; agrupa todas sus versiones.
+        data_tests: [not_null]
+      - name: nombre_asteroide
+        description: Designación del asteroide.
+      - name: url_ficha_jpl
+        description: Ficha del asteroide en el Small-Body Database de JPL.
+      - name: diametro_min_km
+        description: Diámetro mínimo estimado, en km.
+      - name: diametro_max_km
+        description: Diámetro máximo estimado, en km.
+      - name: magnitud_absoluta_h
+        description: Magnitud absoluta H; cuanto menor, más brillante y en general más grande.
+      - name: es_potencialmente_peligroso
+        description: Clasificación de NASA como potencialmente peligroso.
+      - name: es_monitoreado_sentry
+        description: Verdadero si el asteroide está en el sistema Sentry de monitoreo de impactos.
+      - name: vigente_desde
+        description: Fecha de extracción en la que aparece esta versión (UTC).
+      - name: vigente_hasta
+        description: Fecha del cambio que cierra la versión (UTC); 9999-12-31 en la vigente.
+      - name: es_actual
+        description: Verdadero solo en la versión vigente de cada asteroide.
+
+  - name: fct_pronostico_por_ciudad
+    description: >
+      Una fila = el pronóstico de temperatura, precipitación y nubosidad para una ciudad,
+      en una hora, según una extracción (ciudad × hora pronosticada × fecha_extraccion).
+      Medidas sin agregar. Se guardan todas las extracciones; la deduplicación (última
+      fecha_extraccion por id_ciudad e id_fecha) se hace en las consultas.
+    data_tests:
+      - unique:
+          column_name: "id_ciudad || '|' || id_fecha || '|' || fecha_extraccion"
+    columns:
+      - name: id_ciudad
+        description: FK a dim_ciudad.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_ciudad')
+                field: id_ciudad
+      - name: id_fecha
+        description: FK a dim_fecha (hora pronosticada, AAAAMMDDHH UTC).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fecha')
+                field: id_fecha
+      - name: fecha_extraccion
+        description: Momento de la extracción (UTC); distingue las versiones del pronóstico.
+        data_tests: [not_null]
+      - name: temperatura_celsius
+        description: Temperatura a 2 m, en °C.
+      - name: precipitacion_mm
+        description: Precipitación, en mm.
+      - name: nubosidad_pct
+        description: Nubosidad total, en %.
+      - name: es_cielo_despejado
+        description: >
+          nubosidad_pct <= 25 (2 octas, "pocas nubes" en la escala meteorológica).
+          La regla vive en un solo lugar.
+
+  - name: fct_acercamiento_asteroide
+    description: >
+      Una fila = un acercamiento de un asteroide a la Tierra, según una extracción. Cada
+      acercamiento apunta a la versión del asteroide vigente en su fecha_extraccion. Se
+      guardan todas las extracciones; la deduplicación (última fecha_extraccion por
+      id_asteroide e id_fecha) se hace en las consultas, con la clave natural para no
+      separar las versiones SCD 2 de un mismo asteroide.
+    columns:
+      - name: sk_asteroide
+        description: FK a dim_asteroide (versión vigente en fecha_extraccion).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_asteroide')
+                field: sk_asteroide
+      - name: id_fecha
+        description: FK a dim_fecha. Hora del acercamiento truncada a la hora (AAAAMMDDHH UTC).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fecha')
+                field: id_fecha
+      - name: fecha_hora_acercamiento_utc
+        description: Instante del máximo acercamiento, tomado como UTC (JPL suele usar TDB).
+        data_tests: [not_null]
+      - name: fecha_extraccion
+        description: Momento de la extracción (UTC); distingue las versiones del acercamiento.
+        data_tests: [not_null]
+      - name: distancia_minima_km
+        description: Distancia mínima a la Tierra, en km.
+      - name: velocidad_relativa_kmh
+        description: Velocidad relativa, en km/h.
