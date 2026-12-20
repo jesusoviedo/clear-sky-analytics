@@ -23,3 +23,11 @@ uv run --env-file ../.env dbt build
 - [staging](models/staging/README.md): fuentes raw; desanidar, castear y renombrar.
 - [intermediate](models/intermediate/README.md): versiones SCD 2 de los asteroides y horas UTC para `dim_fecha`.
 - [marts](models/marts/README.md): Star Schema (`dim_`, `fct_`).
+
+## Tests
+
+- **Genéricos:** en los `.yml` de cada capa (`unique`, `not_null`, `relationships`).
+- **dbt-expectations:** instalado con [packages.yml](packages.yml); sus tests están en [_marts.yml](models/marts/_marts.yml).
+- **Singulares:** en [tests/](tests/). Cada uno devuelve filas solo si se rompe la regla que protege; el detalle está en los README de [staging](models/staging/README.md) y [marts](models/marts/README.md).
+
+`dbt build` construye los modelos y corre todos los tests.

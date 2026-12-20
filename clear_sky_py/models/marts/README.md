@@ -23,6 +23,20 @@ Hay dos procesos de negocio, el pronóstico del tiempo y el acercamiento de aste
 - **Noche:** `fecha_noche` asigna la madrugada a la noche anterior (si la hora local es < 12, fecha local − 1 día).
 - **Deduplicación:** se hace en las consultas, con la última `fecha_extraccion`, por `id_ciudad` e `id_fecha` en el pronóstico y por `id_asteroide` e `id_fecha` en los acercamientos. Se usa la clave natural para no separar las versiones SCD 2 de un mismo asteroide.
 
+## Tests
+
+[_marts.yml](_marts.yml) tiene los tests genéricos (`unique` y `not_null` en las PK, `relationships` en las FK) y los de dbt-expectations: 2 ciudades en `dim_ciudad`, `hora_utc` entre 0 y 23, `id_fecha` de tipo bigint y `nubosidad_pct` entre 0 y 100.
+
+Estos tests singulares (en `clear_sky_py/tests/`) protegen las reglas de la tarea 4:
+
+| Test | Qué protege |
+|---|---|
+| [assert_dim_fecha_tabla_3](../../tests/assert_dim_fecha_tabla_3.sql) | `dim_fecha` reproduce las cinco filas de la tabla 3 de la tarea 4: la ventana de observación (las 05:00 entra y las 06:00 no) y la madrugada asignada a la noche anterior. |
+| [assert_dim_fecha_sin_huecos](../../tests/assert_dim_fecha_sin_huecos.sql) | `dim_fecha` es una serie continua de horas, así que cubre los acercamientos del día 8 y los períodos sin syncs. |
+| [assert_dim_asteroide_scd2_valido](../../tests/assert_dim_asteroide_scd2_valido.sql) | El SCD 2: una sola versión actual por asteroide, coherente con `vigente_hasta` = 9999-12-31, y versiones sin solapamientos ni huecos. |
+| [assert_fct_acercamiento_sin_perdidas](../../tests/assert_fct_acercamiento_sin_perdidas.sql) | El join con la versión vigente en `fecha_extraccion` no pierde ni duplica acercamientos. |
+| [assert_fct_pronostico_cielo_despejado](../../tests/assert_fct_pronostico_cielo_despejado.sql) | `es_cielo_despejado` coincide siempre con `nubosidad_pct ≤ 25`. |
+
 ## One Big Table (opción)
 
 `obt_acercamientos_clima` tiene una fila por acercamiento × ciudad, con la última versión del acercamiento, del asteroide y del pronóstico de esa hora. No se construye por ahora. Queda como opción si el contexto cambia: si el negocio pide muchos cambios o respuestas rápidas y no hay recursos técnicos suficientes para cubrir la demanda, se construiría encima de la estrella como mart (enfoque híbrido), para que los usuarios consulten sin joins.
