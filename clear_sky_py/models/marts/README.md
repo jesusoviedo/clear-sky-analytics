@@ -31,4 +31,5 @@ Hay dos procesos de negocio, el pronóstico del tiempo y el acercamiento de aste
 
 - **Posición en el cielo:** NeoWs no trae ascensión recta ni declinación, así que no se sabe si el asteroide está sobre el horizonte de Paraguay ni si es visible.
 - **Escala de tiempo:** `close_approach_date_full` se toma como UTC, aunque JPL suele usar TDB (alrededor de un minuto de diferencia). Solo cambia la hora asignada si el acercamiento cae en el último minuto de una hora.
+- **Un asteroide con dos `id_asteroide`:** NeoWs puede devolver el mismo objeto con su designación provisional y con la numerada. Por ejemplo, 2020 KW7 aparece como `54017449` «(2020 KW7)» y como `2679757` «679757 (2020 KW7)», con el mismo acercamiento. Como el modelo identifica cada asteroide por `id_asteroide`, se cuentan como dos asteroides y el acercamiento aparece dos veces en las consultas.
 - **Clima de toda la noche:** se mira la hora del acercamiento. Como mejora futura, se puede agrupar por ciudad y `fecha_noche` para ver la nubosidad de toda la noche.

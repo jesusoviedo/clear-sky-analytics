@@ -9,7 +9,7 @@ with pronostico as (
 
 select
     md5(lower(ciudad))                                      as id_ciudad,
-    cast(strftime(fecha_hora_utc, '%Y%m%d%H') as bigint)    as id_fecha,
+    {{ id_fecha('fecha_hora_utc') }}    as id_fecha,
     fecha_extraccion,
     temperatura_celsius,
     precipitacion_mm,

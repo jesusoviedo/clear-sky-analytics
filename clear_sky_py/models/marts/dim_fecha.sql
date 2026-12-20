@@ -12,7 +12,7 @@ with horas as (
 )
 
 select
-    cast(strftime(fecha_hora_utc, '%Y%m%d%H') as bigint)        as id_fecha,
+    {{ id_fecha('fecha_hora_utc') }}        as id_fecha,
     cast(fecha_hora_utc as date)                                as fecha_utc,
     hour(fecha_hora_utc)                                        as hora_utc,
     fecha_hora_local,

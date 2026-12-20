@@ -16,7 +16,7 @@ asteroides as (
 
 select
     ast.sk_asteroide,
-    cast(strftime(acc.fecha_hora_acercamiento_utc, '%Y%m%d%H') as bigint)  as id_fecha,
+    {{ id_fecha('acc.fecha_hora_acercamiento_utc') }}  as id_fecha,
     acc.fecha_hora_acercamiento_utc,
     acc.fecha_extraccion,
     acc.distancia_minima_km,
