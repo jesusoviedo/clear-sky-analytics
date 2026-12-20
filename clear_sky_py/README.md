@@ -1,15 +1,22 @@
-Welcome to your new dbt project!
+# clear_sky_py
 
-### Using the starter project
+Proyecto dbt (v2) de clear-sky-analytics. Transforma los datos crudos que Airbyte carga en MotherDuck (`clear_sky_py.raw`) en un Star Schema para el caso de uso.
 
-Try running the following commands:
-- dbt run
-- dbt test
+## Conexión
 
+El perfil `clear_sky_py` está en [profiles.yml](profiles.yml). Usa el adaptador DuckDB contra `md:clear_sky_py`, con schema `main` y zona horaria UTC. El token se lee de `MOTHERDUCK_TOKEN`, definido en el `.env` de la raíz.
 
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [chat](https://community.getdbt.com/) on Slack for live discussions and support
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+## Ejecución
+
+Desde esta carpeta:
+
+```bash
+uv run --env-file ../.env dbt debug
+uv run --env-file ../.env dbt parse
+uv run --env-file ../.env dbt source freshness
+```
+
+## Capas
+
+- [staging](models/staging/README.md): fuentes raw; desanidar, castear y renombrar.
+- [marts](models/marts/README.md): Star Schema (`dim_`, `fct_`).

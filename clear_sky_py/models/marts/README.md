@@ -1,4 +1,33 @@
 # Marts
 
-Modelos de la capa marts de dbt.
-Última capa de la arquitectura, después de intermediate.
+Modelos de la capa marts de dbt: el Star Schema (Kimball) del caso de uso.
+
+Hay dos procesos de negocio, el pronóstico del tiempo y el acercamiento de asteroides, así que hay dos tablas de hechos. Las une `dim_fecha`, una dimensión conformada: los dos hechos apuntan a la misma fila cuando ocurren en la misma hora UTC, y eso permite cruzarlos (drill-across).
+
+## Modelos
+
+| Modelo | Grano y decisiones |
+|---|---|
+| `fct_pronostico_por_ciudad` | Una fila = ciudad × hora pronosticada × `fecha_extraccion`. Medidas sin agregar: `temperatura_celsius`, `precipitacion_mm` y `nubosidad_pct`. `es_cielo_despejado` se calcula al cargar. |
+| `fct_acercamiento_asteroide` | Una fila = un acercamiento de un asteroide según una extracción. `id_fecha` sale de truncar a la hora el acercamiento en UTC. Medidas: `distancia_minima_km` y `velocidad_relativa_kmh`. Se guardan todas las versiones. |
+| `dim_fecha` | Una fila por hora UTC. PK `id_fecha` = `AAAAMMDDHH`, calculada del timestamp. Tiene `fecha_utc`, `hora_utc`, `fecha_hora_local`, `es_ventana_observacion` y `fecha_noche`. |
+| `dim_ciudad` | Una fila por ciudad. `id_ciudad` = hash del nombre en minúsculas. Tiene latitud, longitud y `elevacion_m`. |
+| `dim_asteroide` | SCD tipo 2: NASA refina diámetro, magnitud y marcas de peligro y Sentry. PK `sk_asteroide` = hash(`id_asteroide` + `vigente_desde`). Tiene `vigente_desde`, `vigente_hasta` (9999-12-31 para la versión vigente) y `es_actual`. |
+
+## Reglas de negocio
+
+- **Cielo despejado:** `es_cielo_despejado = nubosidad_pct ≤ 25` (2 octas). Solo mira la nubosidad; la precipitación queda en su propia columna.
+- **Hora local:** `fecha_hora_local` = UTC−3.
+- **Ventana de observación:** `es_ventana_observacion` es verdadero si la hora local es ≥ 20 o ≤ 5. La hora de las 05:00 entra y la de las 06:00 no.
+- **Noche:** `fecha_noche` asigna la madrugada a la noche anterior (si la hora local es < 12, fecha local − 1 día).
+- **Deduplicación:** se hace en las consultas, con la última `fecha_extraccion`, por `id_ciudad` e `id_fecha` en el pronóstico y por `id_asteroide` e `id_fecha` en los acercamientos. Se usa la clave natural para no separar las versiones SCD 2 de un mismo asteroide.
+
+## One Big Table (opción)
+
+`obt_acercamientos_clima` tiene una fila por acercamiento × ciudad, con la última versión del acercamiento, del asteroide y del pronóstico de esa hora. No se construye por ahora. Se haría encima de la estrella si el negocio necesita consultas sin joins.
+
+## Limitaciones
+
+- **Posición en el cielo:** NeoWs no trae ascensión recta ni declinación, así que no se sabe si el asteroide está sobre el horizonte de Paraguay ni si es visible.
+- **Escala de tiempo:** `close_approach_date_full` se toma como UTC, aunque JPL suele usar TDB (alrededor de un minuto de diferencia). Solo cambia la hora asignada si el acercamiento cae en el último minuto de una hora.
+- **Clima de toda la noche:** se mira la hora del acercamiento. Como mejora futura, se puede agrupar por ciudad y `fecha_noche` para ver la nubosidad de toda la noche.
