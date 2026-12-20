@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: int_asteroide_versiones
+    description: >
+      Versiones SCD tipo 2 de cada asteroide, calculadas desde todas las extracciones de
+      staging. Una fila = una versión de un asteroide: se abre una nueva cada vez que NASA
+      cambia el nombre, la URL, el diámetro, la magnitud o las marcas de peligro y Sentry.
+      Es el paso previo de dim_asteroide.
+    data_tests:
+      - unique:
+          column_name: "id_asteroide || '|' || vigente_desde"
+    columns:
+      - name: id_asteroide
+        description: Identificador del asteroide en NeoWs (clave natural; se repite entre versiones).
+        data_tests: [not_null]
+      - name: nombre_asteroide
+        description: Designación del asteroide.
+      - name: url_ficha_jpl
+        description: Ficha del asteroide en el Small-Body Database de JPL.
+      - name: diametro_min_km
+        description: Diámetro mínimo estimado, en km.
+      - name: diametro_max_km
+        description: Diámetro máximo estimado, en km.
+      - name: magnitud_absoluta_h
+        description: Magnitud absoluta H.
+      - name: es_potencialmente_peligroso
+        description: Clasificación de NASA como potencialmente peligroso.
+      - name: es_monitoreado_sentry
+        description: Verdadero si el asteroide está en el sistema Sentry.
+      - name: vigente_desde
+        description: Fecha de extracción en la que aparece esta versión (UTC).
+        data_tests: [not_null]
+      - name: vigente_hasta
+        description: >
+          Fecha de extracción en la que cambia algún atributo (UTC). La versión vigente
+          tiene 9999-12-31.
+        data_tests: [not_null]
+      - name: es_actual
+        description: Verdadero solo en la versión vigente de cada asteroide.
+
+  - name: int_pronostico_horas
+    description: >
+      Horas UTC distintas con pronóstico de Open-Meteo. Una fila = una hora UTC.
+      Es la base de dim_fecha.
+    columns:
+      - name: fecha_hora_utc
+        description: Hora pronosticada, en UTC.
+        data_tests: [unique, not_null]
