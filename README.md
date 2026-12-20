@@ -11,7 +11,7 @@ El proyecto cruza dos fuentes:
 
 ## Arquitectura
 
-Airbyte → MotherDuck raw → dbt staging → Star Schema (marts: `dim_` y `fct_`)
+Airbyte → MotherDuck raw → dbt staging → intermediate → Star Schema (marts: `dim_` y `fct_`)
 
 - **Extracción y carga (Airbyte):** dos conectores hechos con el Connector Builder. Los dos usan Full Refresh | Append, sin PK, así que cada sync agrega filas.
 
@@ -22,7 +22,7 @@ Airbyte → MotherDuck raw → dbt staging → Star Schema (marts: `dim_` y `fct
 
   NeoWs trae una ventana de hoy + 7 días.
 - **Almacenamiento (MotherDuck):** la base es `clear_sky_py`. Airbyte escribe en el schema `raw`, con un prefijo por fuente (`om_`, `neo_`). dbt escribe en otros schemas, sin mezclarse con los datos crudos.
-- **Transformación (dbt):** staging desanida, castea y renombra. Se guardan todas las versiones de cada extracción (`fecha_extraccion`). La deduplicación, que se queda con la última `fecha_extraccion` por clave natural, se hace en las consultas.
+- **Transformación (dbt):** staging desanida, castea y renombra. Intermediate prepara pasos del Star Schema: las versiones SCD 2 de los asteroides y las horas UTC de `dim_fecha`. Se guardan todas las versiones de cada extracción (`fecha_extraccion`). La deduplicación, que se queda con la última `fecha_extraccion` por clave natural, se hace en las consultas.
 - **Modelo analítico:** Star Schema (Kimball), con dos tablas de hechos y la dimensión conformada `dim_fecha`. La One Big Table `obt_acercamientos_clima` queda como opción. El detalle está en [clear_sky_py/models/marts](clear_sky_py/models/marts/README.md).
 - **Próximos pasos:** tests de dbt, orquestación con Prefect y reportes en Metabase.
 
@@ -51,6 +51,7 @@ uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
 ├── clear_sky_py/          # proyecto dbt
 │   ├── models/
 │   │   ├── staging/       # fuentes raw (_sources.yml) y modelos stg_
+│   │   ├── intermediate/  # modelos int_ (pasos previos del Star Schema)
 │   │   └── marts/         # Star Schema (dim_, fct_)
 │   ├── analyses/  macros/  seeds/  snapshots/  tests/
 │   ├── dbt_project.yml
@@ -65,17 +66,17 @@ uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
 
 | Consigna | Archivo |
 |---|---|
-| T5.1 |  |
-| T5.2 |  |
-| T5.3 |  |
-| T5.4 |  |
-| T5.5 |  |
-| T5.6 |  |
-| T6.1 |  |
-| T6.2 |  |
-| T6.3 |  |
-| T6.4 |  |
-| T6.5 |  |
-| T6.6 |  |
+| T5.1 | Proyecto dbt (v2): [dbt_project.yml](clear_sky_py/dbt_project.yml), [profiles.yml](clear_sky_py/profiles.yml) |
+| T5.2 | [stg_open_meteo__prediccion.sql](clear_sky_py/models/staging/stg_open_meteo__prediccion.sql), [stg_nasa_neows__acercamiento_asteroide.sql](clear_sky_py/models/staging/stg_nasa_neows__acercamiento_asteroide.sql) |
+| T5.3 | [int_asteroide_versiones.sql](clear_sky_py/models/intermediate/int_asteroide_versiones.sql), [int_pronostico_horas.sql](clear_sky_py/models/intermediate/int_pronostico_horas.sql) |
+| T5.4 | Pendiente (Star Schema en `clear_sky_py/models/marts/`) |
+| T5.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml) |
+| T5.6 | Pendiente (captura en `docs/img/`) |
+| T6.1 | Pendiente (`packages.yml`) |
+| T6.2 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml) |
+| T6.3 | Pendiente |
+| T6.4 | [assert_om_hourly_units_esperadas.sql](clear_sky_py/tests/assert_om_hourly_units_esperadas.sql) (falta un segundo test) |
+| T6.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml) (falta marts) |
+| T6.6 | Pendiente (captura en `docs/img/`) |
 
 ## Capturas

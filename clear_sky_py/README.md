@@ -19,4 +19,5 @@ uv run --env-file ../.env dbt source freshness
 ## Capas
 
 - [staging](models/staging/README.md): fuentes raw; desanidar, castear y renombrar.
+- [intermediate](models/intermediate/README.md): versiones SCD 2 de los asteroides y horas UTC para `dim_fecha`.
 - [marts](models/marts/README.md): Star Schema (`dim_`, `fct_`).
