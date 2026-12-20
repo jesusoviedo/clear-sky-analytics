@@ -84,7 +84,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 | T5.3 | [int_asteroide_versiones.sql](clear_sky_py/models/intermediate/int_asteroide_versiones.sql), [int_horas_utc.sql](clear_sky_py/models/intermediate/int_horas_utc.sql) |
 | T5.4 | Star Schema: [dim_ciudad.sql](clear_sky_py/models/marts/dim_ciudad.sql), [dim_fecha.sql](clear_sky_py/models/marts/dim_fecha.sql), [dim_asteroide.sql](clear_sky_py/models/marts/dim_asteroide.sql), [fct_pronostico_por_ciudad.sql](clear_sky_py/models/marts/fct_pronostico_por_ciudad.sql), [fct_acercamiento_asteroide.sql](clear_sky_py/models/marts/fct_acercamiento_asteroide.sql) |
 | T5.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml) |
-| T5.6 | Pendiente (captura en `docs/img/`) |
+| T5.6 | [t5_6_dag_neows.png](docs/img/t5_6_dag_neows.png), [t5_6_dag_open_meteo.png](docs/img/t5_6_dag_open_meteo.png) (ver «Capturas») |
 | T6.1 | [packages.yml](clear_sky_py/packages.yml) y [package-lock.yml](clear_sky_py/package-lock.yml) (`dbt_expectations` 0.10.10, instalado con `dbt deps`) |
 | T6.2 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
 | T6.3 | 4 tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml): `expect_table_row_count_to_equal` (`dim_ciudad`), `expect_column_values_to_be_between` (`dim_fecha.hora_utc` y `fct_pronostico_por_ciudad.nubosidad_pct`), `expect_column_values_to_be_of_type` (`dim_fecha.id_fecha`) |
@@ -93,3 +93,15 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 | T6.6 | Pendiente (captura en `docs/img/`) |
 
 ## Capturas
+
+### T5.6: DAG generado por dbt docs
+
+El DAG se muestra en dos capturas, una por fuente, porque dbt docs v2 no entra en una sola vista legible. Las dos se juntan en `int_horas_utc` y `dim_fecha`, la dimensión conformada que comparten los dos hechos.
+
+**NASA NeoWs:** raw → staging → intermediate (`int_horas_utc`, `int_asteroide_versiones`) → marts (`dim_fecha`, `dim_asteroide`, `fct_acercamiento_asteroide`).
+
+![DAG de NASA NeoWs](docs/img/t5_6_dag_neows.png)
+
+**Open-Meteo:** raw → staging → intermediate (`int_horas_utc`) → marts (`dim_fecha`, `fct_pronostico_por_ciudad`, `dim_ciudad`).
+
+![DAG de Open-Meteo](docs/img/t5_6_dag_open_meteo.png)
