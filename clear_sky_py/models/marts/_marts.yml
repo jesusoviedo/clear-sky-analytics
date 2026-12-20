@@ -3,6 +3,11 @@ version: 2
 models:
   - name: dim_ciudad
     description: Una fila por ciudad. Dimensión del pronóstico.
+    data_tests:
+      # el caso de uso pronostica dos ciudades: Asunción y Encarnación
+      - dbt_expectations.expect_table_row_count_to_equal:
+          arguments:
+            value: 2
     columns:
       - name: id_ciudad
         description: PK. Hash md5 del nombre de la ciudad en minúsculas.
@@ -24,11 +29,21 @@ models:
     columns:
       - name: id_fecha
         description: PK. Hora UTC con formato AAAAMMDDHH, calculada del timestamp.
-        data_tests: [unique, not_null]
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              arguments:
+                column_type: bigint
       - name: fecha_utc
         description: Fecha UTC.
       - name: hora_utc
         description: Hora UTC (0 a 23).
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 23
       - name: fecha_hora_local
         description: Fecha y hora local de Paraguay (UTC−3).
       - name: es_ventana_observacion
@@ -108,7 +123,12 @@ models:
       - name: precipitacion_mm
         description: Precipitación, en mm.
       - name: nubosidad_pct
-        description: Nubosidad total, en %.
+        description: Nubosidad total, en %. es_cielo_despejado depende de este porcentaje.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100
       - name: es_cielo_despejado
         description: >
           nubosidad_pct <= 25 (2 octas, "pocas nubes" en la escala meteorológica).

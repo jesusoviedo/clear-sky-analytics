@@ -12,8 +12,10 @@ Desde esta carpeta:
 
 ```bash
 uv run --env-file ../.env dbt debug
+uv run --env-file ../.env dbt deps
 uv run --env-file ../.env dbt parse
 uv run --env-file ../.env dbt source freshness
+uv run --env-file ../.env dbt build
 ```
 
 ## Capas

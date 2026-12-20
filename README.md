@@ -40,8 +40,10 @@ Airbyte → MotherDuck raw → dbt staging → intermediate → Star Schema (mar
 uv sync
 cd clear_sky_py
 uv run --env-file ../.env dbt debug             # verifica la conexión a MotherDuck
+uv run --env-file ../.env dbt deps              # instala dbt-expectations
 uv run --env-file ../.env dbt parse             # valida el proyecto
 uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
+uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
 ```
 
 ## Estructura de carpetas
@@ -72,9 +74,9 @@ uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
 | T5.4 | Star Schema: [dim_ciudad.sql](clear_sky_py/models/marts/dim_ciudad.sql), [dim_fecha.sql](clear_sky_py/models/marts/dim_fecha.sql), [dim_asteroide.sql](clear_sky_py/models/marts/dim_asteroide.sql), [fct_pronostico_por_ciudad.sql](clear_sky_py/models/marts/fct_pronostico_por_ciudad.sql), [fct_acercamiento_asteroide.sql](clear_sky_py/models/marts/fct_acercamiento_asteroide.sql) |
 | T5.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml) |
 | T5.6 | Pendiente (captura en `docs/img/`) |
-| T6.1 | Pendiente (`packages.yml`) |
+| T6.1 | [packages.yml](clear_sky_py/packages.yml) y [package-lock.yml](clear_sky_py/package-lock.yml) (`dbt_expectations` 0.10.10, instalado con `dbt deps`) |
 | T6.2 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
-| T6.3 | Pendiente |
+| T6.3 | 4 tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml): `expect_table_row_count_to_equal` (`dim_ciudad`), `expect_column_values_to_be_between` (`dim_fecha.hora_utc` y `fct_pronostico_por_ciudad.nubosidad_pct`), `expect_column_values_to_be_of_type` (`dim_fecha.id_fecha`) |
 | T6.4 | [assert_om_hourly_units_esperadas.sql](clear_sky_py/tests/assert_om_hourly_units_esperadas.sql) (falta un segundo test) |
 | T6.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
 | T6.6 | Pendiente (captura en `docs/img/`) |
