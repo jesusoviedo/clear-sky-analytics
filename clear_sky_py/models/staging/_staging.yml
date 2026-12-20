@@ -39,7 +39,7 @@ models:
           versiones del pronóstico de una misma ciudad y hora.
         data_tests: [not_null]
 
-  - name: stg_nasa_neows__asteroide
+  - name: stg_nasa_neows__acercamiento_asteroide
     description: >
       Acercamientos de NASA NeoWs desanidados, tipados y renombrados. Una fila = un
       acercamiento de un asteroide según una extracción (en /feed, uno por registro de Airbyte).
