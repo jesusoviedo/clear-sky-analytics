@@ -1,0 +1,61 @@
+version: 2
+
+sources:
+  - name: raw
+    database: clear_sky_py
+    schema: raw
+    tables:
+      - name: om_obtener_prediccion
+        columns:
+          - name: city
+            data_type: varchar
+          - name: hourly
+            data_type: json
+          - name: latitude
+            data_type: decimal(38,9)
+          - name: timezone
+            data_type: varchar
+          - name: elevation
+            data_type: decimal(38,9)
+          - name: longitude
+            data_type: decimal(38,9)
+          - name: hourly_units
+            data_type: json
+          - name: generationtime_ms
+            data_type: decimal(38,9)
+          - name: utc_offset_seconds
+            data_type: decimal(38,9)
+          - name: timezone_abbreviation
+            data_type: varchar
+          - name: _airbyte_raw_id
+            data_type: varchar
+          - name: _airbyte_extracted_at
+            data_type: timestamp
+          - name: _airbyte_meta
+            data_type: json
+      - name: neo_obtener_lista_asteroide
+        columns:
+          - name: id
+            data_type: varchar
+          - name: name
+            data_type: varchar
+          - name: nasa_jpl_url
+            data_type: varchar
+          - name: is_sentry_object
+            data_type: boolean
+          - name: neo_reference_id
+            data_type: varchar
+          - name: estimated_diameter
+            data_type: json
+          - name: close_approach_data
+            data_type: json
+          - name: absolute_magnitude_h
+            data_type: decimal(38,9)
+          - name: is_potentially_hazardous_asteroid
+            data_type: boolean
+          - name: _airbyte_raw_id
+            data_type: varchar
+          - name: _airbyte_extracted_at
+            data_type: timestamp
+          - name: _airbyte_meta
+            data_type: json
