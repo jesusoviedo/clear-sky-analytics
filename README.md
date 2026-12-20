@@ -22,7 +22,7 @@ Airbyte → MotherDuck raw → dbt staging → Star Schema (marts: `dim_` y `fct
 
   NeoWs trae una ventana de hoy + 7 días.
 - **Almacenamiento (MotherDuck):** la base es `clear_sky_py`. Airbyte escribe en el schema `raw`, con un prefijo por fuente (`om_`, `neo_`). dbt escribe en otros schemas, sin mezclarse con los datos crudos.
-- **Transformación (dbt):** staging desanida, castea y renombra. La deduplicación se hace en dbt, quedándose con la extracción más reciente (`_airbyte_extracted_at`).
+- **Transformación (dbt):** staging desanida, castea y renombra. Se guardan todas las versiones de cada extracción (`fecha_extraccion`). La deduplicación, que se queda con la última `fecha_extraccion` por clave natural, se hace en las consultas.
 - **Modelo analítico:** Star Schema (Kimball), con dos tablas de hechos y la dimensión conformada `dim_fecha`. La One Big Table `obt_acercamientos_clima` queda como opción. El detalle está en [clear_sky_py/models/marts](clear_sky_py/models/marts/README.md).
 - **Próximos pasos:** tests de dbt, orquestación con Prefect y reportes en Metabase.
 

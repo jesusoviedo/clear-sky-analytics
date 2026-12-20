@@ -46,8 +46,8 @@ sources:
           - name: hourly_units
             data_type: json
             description: >
-              Unidad de cada lista de hourly (°C, mm, %). Se valida con un test para
-              detectar si la fuente cambia de unidad.
+              Unidad de cada lista de hourly (°C, mm, %). Se valida con el test
+              assert_om_hourly_units_esperadas para detectar si la fuente cambia de unidad.
           - name: generationtime_ms
             data_type: decimal(38,9)
           - name: utc_offset_seconds

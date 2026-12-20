@@ -24,7 +24,7 @@ Hay dos procesos de negocio, el pronóstico del tiempo y el acercamiento de aste
 
 ## One Big Table (opción)
 
-`obt_acercamientos_clima` tiene una fila por acercamiento × ciudad, con la última versión del acercamiento, del asteroide y del pronóstico de esa hora. No se construye por ahora. Se haría encima de la estrella si el negocio necesita consultas sin joins.
+`obt_acercamientos_clima` tiene una fila por acercamiento × ciudad, con la última versión del acercamiento, del asteroide y del pronóstico de esa hora. No se construye por ahora. Queda como opción si el contexto cambia: si el negocio pide muchos cambios o respuestas rápidas y no hay recursos técnicos suficientes para cubrir la demanda, se construiría encima de la estrella como mart (enfoque híbrido), para que los usuarios consulten sin joins.
 
 ## Limitaciones
 
