@@ -1,6 +1,8 @@
 # Intermediate
 
-Modelos de la capa intermediate de dbt, entre staging y marts. Preparan pasos del Star Schema de la tarea 4 sin cambiar su diseño.
+Entre los datos ordenados de staging y el Star Schema quedan dos problemas por resolver. NASA corrige con el tiempo el diámetro, la magnitud y la clasificación de un asteroide, y el modelo tiene que recordar qué valía cada dato en cada momento. Además, el pronóstico cubre 7 días y los acercamientos 8, así que la dimensión de fechas no puede salir de una sola fuente.
+
+Esta capa resuelve los dos problemas sin cambiar el diseño de la tarea 4. Deja listas las piezas que después usan `dim_asteroide` y `dim_fecha`.
 
 | Modelo | Una fila es | Alimenta |
 |---|---|---|

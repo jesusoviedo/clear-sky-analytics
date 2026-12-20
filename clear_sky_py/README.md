@@ -1,6 +1,8 @@
-# clear_sky_py
+# Proyecto dbt `clear_sky_py`
 
-Proyecto dbt (v2) de clear-sky-analytics. Transforma los datos crudos que Airbyte carga en MotherDuck (`clear_sky_py.raw`) en un Star Schema para el caso de uso.
+Este es el corazón del pipeline. Airbyte deja en MotherDuck (`clear_sky_py.raw`) las respuestas de Open-Meteo y NASA NeoWs tal como llegan de las APIs: anidadas, con números escritos como texto y repetidas en cada sincronización. dbt (v2) las convierte, capa por capa, en un Star Schema que responde si va a estar despejado cuando pase un asteroide.
+
+Cada capa tiene su propio schema en MotherDuck y su README. **Staging** ordena los datos de cada fuente, **intermediate** prepara las piezas que el modelo necesita y **marts** arma las dimensiones y los hechos. Los tests y la documentación acompañan a cada capa.
 
 ## Conexión
 
@@ -11,12 +13,14 @@ El perfil `clear_sky_py` está en [profiles.yml](profiles.yml). Usa el adaptador
 Desde esta carpeta:
 
 ```bash
-uv run --env-file ../.env dbt debug
-uv run --env-file ../.env dbt deps
-uv run --env-file ../.env dbt parse
-uv run --env-file ../.env dbt source freshness
-uv run --env-file ../.env dbt build
+uv run --env-file ../.env dbt debug             # verifica la conexión a MotherDuck
+uv run --env-file ../.env dbt deps              # instala dbt_expectations y su dependencia dbt_date
+uv run --env-file ../.env dbt parse             # valida el proyecto
+uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
+uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
 ```
+
+Para generar y ver la documentación con linaje de columnas, seguí la sección [Documentación con linaje de columnas](../README.md#documentación-con-linaje-de-columnas) del README principal.
 
 ## Capas
 

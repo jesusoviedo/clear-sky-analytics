@@ -1,7 +1,8 @@
 # Staging
 
-Modelos de la capa staging de dbt.
-Parten de los datos raw cargados en MotherDuck.
+Las APIs no entregan los datos listos para analizar. Open-Meteo manda, por cada ciudad, 168 horas de pronóstico guardadas como listas paralelas dentro de un JSON. NeoWs anida cada acercamiento en otra lista y escribe las distancias y velocidades como texto. Y como Airbyte agrega filas en cada sincronización, la misma ciudad o el mismo asteroide aparece una vez por extracción.
+
+Staging es el primer paso para ordenar todo eso. Desanida las listas, castea cada valor a su tipo, elige una unidad por concepto y renombra las columnas a español, sin descartar ninguna extracción. Hay un modelo por fuente: `stg_open_meteo__prediccion` y `stg_nasa_neows__acercamiento_asteroide`.
 
 ## Fuente `raw`
 
