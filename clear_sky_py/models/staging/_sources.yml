@@ -50,10 +50,13 @@ sources:
               assert_om_hourly_units_esperadas para detectar si la fuente cambia de unidad.
           - name: generationtime_ms
             data_type: decimal(38,9)
+            description: Tiempo que tardó Open-Meteo en generar la respuesta, en ms; no es dato de negocio, se descarta.
           - name: utc_offset_seconds
             data_type: decimal(38,9)
+            description: Desfase respecto de UTC, en segundos; constante (0) porque se pide en UTC, se descarta.
           - name: timezone_abbreviation
             data_type: varchar
+            description: Abreviatura de la zona horaria; constante (GMT), se descarta.
           - name: _airbyte_raw_id
             data_type: varchar
             description: Identificador del registro asignado por Airbyte.
@@ -65,6 +68,7 @@ sources:
               pronóstico de una misma ciudad y hora.
           - name: _airbyte_meta
             data_type: json
+            description: Metadatos de control de Airbyte (errores y cambios de la sincronización); se descarta.
 
       - name: neo_obtener_lista_asteroide
         description: >
@@ -118,3 +122,4 @@ sources:
               mismo asteroide.
           - name: _airbyte_meta
             data_type: json
+            description: Metadatos de control de Airbyte (errores y cambios de la sincronización); se descarta.
