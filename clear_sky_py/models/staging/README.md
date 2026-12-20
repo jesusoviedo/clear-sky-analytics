@@ -16,7 +16,7 @@ Definida en [_sources.yml](_sources.yml), con freshness configurada sobre `_airb
 Las syncs son Append, así que la misma ciudad o el mismo asteroide aparece una vez por extracción.
 
 `_airbyte_extracted_at` es un timestamp sin zona horaria y está en UTC (confirmado con una query).
-Por eso se puede ignorar el warning `dbt9002` de `dbt freshness`, que avisa que asume UTC.
+Por eso se puede ignorar el warning `dbt9002` de `dbt source freshness`, que avisa que asume UTC.
 
 ## Qué hace staging
 

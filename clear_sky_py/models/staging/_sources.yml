@@ -6,7 +6,7 @@ sources:
       Datos crudos que Airbyte carga en MotherDuck con syncs Full Refresh | Append:
       cada sync agrega filas y no reemplaza, así que la misma ciudad o el mismo
       asteroide aparece una vez por extracción. La versión se distingue por
-      _airbyte_extracted_at y la deduplicación se hace en dbt.
+      _airbyte_extracted_at y la deduplicación se hace en las consultas sobre los marts.
     database: clear_sky_py
     schema: raw
     config:

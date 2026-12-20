@@ -1,4 +1,4 @@
-clear_sky_py:            
+clear_sky_py:
   target: dev
   outputs:
     dev:
@@ -7,4 +7,4 @@ clear_sky_py:
       schema: main
       threads: 4
       settings:
-        TimeZone: UTC  
+        TimeZone: UTC
