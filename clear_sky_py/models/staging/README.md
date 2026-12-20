@@ -27,13 +27,13 @@ Por eso se puede ignorar el warning `dbt9002` de `dbt freshness`, que avisa que 
 
 ## Columnas descartadas
 
-- `_airbyte_raw_id` y `_airbyte_meta`: control de Airbyte.
+- `_airbyte_raw_id` y `_airbyte_meta`: control de Airbyte. Staging conserva `_airbyte_raw_id` como `id_registro_airbyte`, solo como clave técnica para los tests de unicidad; no llega al Star Schema.
 - `generationtime_ms`.
 - `timezone`, `timezone_abbreviation` y `utc_offset_seconds`: se piden en UTC y son constantes (GMT, 0).
 - `neo_reference_id`: repite `id`.
 - `orbiting_body`: siempre `Earth`.
 - `close_approach_date` y `epoch_date_close_approach`: repiten el instante de `close_approach_date_full`.
 
-## Tests previstos
+## Test de unidades
 
-Un test sobre `hourly_units` para detectar si Open-Meteo cambia de unidad. Si cambiara, se normaliza en staging.
+[assert_om_hourly_units_esperadas](../../tests/assert_om_hourly_units_esperadas.sql) falla si `hourly_units` trae unidades distintas de `iso8601`, `°C`, `mm` y `%`. Detecta si Open-Meteo cambia de unidad; en ese caso, se normaliza en staging.
