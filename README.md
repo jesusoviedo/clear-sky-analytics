@@ -39,8 +39,8 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 
 **Marts: la estrella que responde la pregunta.** Tres dimensiones, [dim_fecha](clear_sky_py/models/marts/dim_fecha.sql), [dim_ciudad](clear_sky_py/models/marts/dim_ciudad.sql) y [dim_asteroide](clear_sky_py/models/marts/dim_asteroide.sql), y dos hechos, [fct_pronostico_por_ciudad](clear_sky_py/models/marts/fct_pronostico_por_ciudad.sql) y [fct_acercamiento_asteroide](clear_sky_py/models/marts/fct_acercamiento_asteroide.sql) (T5.4). Las reglas de negocio viven en un solo lugar: si es de noche está en `dim_fecha`, si el cielo está despejado está en el hecho del pronóstico, y el formato de la clave de fecha está en la macro [id_fecha](clear_sky_py/macros/id_fecha.sql). El [README de marts](clear_sky_py/models/marts/README.md) cuenta el diseño y sus limitaciones.
 
-**Calidad: que nada se rompa en silencio.** `dbt build` corre 54 tests, y todos pasan ([salida completa](docs/dbt_build.txt)):
-- **Genéricos (T6.2):** `unique`, `not_null` y `relationships`, en los `.yml` de cada capa.
+**Calidad: que nada se rompa en silencio.** `dbt build` corre 55 tests, y todos pasan ([salida completa](docs/dbt_build.txt)):
+- **Genéricos (T6.2):** `unique`, `not_null`, `accepted_values` y `relationships`, en los `.yml` de cada capa. Controlan las claves, el dominio de las ciudades y las relaciones entre hechos y dimensiones.
 - **dbt-expectations (T6.1 y T6.3):** el paquete se instala con [packages.yml](clear_sky_py/packages.yml), y sus cuatro tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml) controlan rangos, tipos y que haya exactamente dos ciudades.
 - **Singulares (T6.4):** ocho, en [clear_sky_py/tests/](clear_sky_py/tests/). Protegen lo que más importa: que la API key de NASA no quede guardada, que el SCD 2 no tenga versiones solapadas, que `dim_fecha` reproduzca los ejemplos del diseño y que ningún join pierda filas.
 
@@ -63,7 +63,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | T6.4 | [assert_raw_neo_sin_api_key.sql](clear_sky_py/tests/assert_raw_neo_sin_api_key.sql), [assert_om_hourly_units_esperadas.sql](clear_sky_py/tests/assert_om_hourly_units_esperadas.sql), [assert_stg_om_168_horas_por_registro.sql](clear_sky_py/tests/assert_stg_om_168_horas_por_registro.sql), [assert_dim_fecha_tabla_3.sql](clear_sky_py/tests/assert_dim_fecha_tabla_3.sql), [assert_dim_fecha_sin_huecos.sql](clear_sky_py/tests/assert_dim_fecha_sin_huecos.sql), [assert_dim_asteroide_scd2_valido.sql](clear_sky_py/tests/assert_dim_asteroide_scd2_valido.sql), [assert_fct_acercamiento_sin_perdidas.sql](clear_sky_py/tests/assert_fct_acercamiento_sin_perdidas.sql), [assert_fct_pronostico_cielo_despejado.sql](clear_sky_py/tests/assert_fct_pronostico_cielo_despejado.sql) |
 | T6.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
 | T6.6 | [t6_6_fct_acercamiento_general.png](docs/img/t6_6_fct_acercamiento_general.png), [t6_6_fct_acercamiento_columnas.png](docs/img/t6_6_fct_acercamiento_columnas.png) (ver «Capturas») |
-| T6: todos los tests pasan | [docs/dbt_build.txt](docs/dbt_build.txt): 63 de 63 nodos con éxito |
+| T6: todos los tests pasan | [docs/dbt_build.txt](docs/dbt_build.txt): 64 de 64 nodos con éxito |
 </details>
 
 ## Requisitos
@@ -124,7 +124,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   └── profiles.yml
 ├── docs/
 │   ├── img/                   # portada y capturas de dbt docs
-│   └── dbt_build.txt          # salida de dbt build (63 de 63)
+│   └── dbt_build.txt          # salida de dbt build (64 de 64)
 ├── pyproject.toml             # dependencias (uv)
 ├── uv.lock
 ├── .python-version
@@ -148,13 +148,13 @@ dbt docs v2 no muestra el DAG entero en una sola vista legible, así que el DAG 
 
 ### T6: resultado de `dbt build`
 
-La tarea 6 pide que todos los tests pasen con `dbt build`. La corrida completa construye los 9 modelos y corre los 54 tests: 63 de 63 nodos con éxito. La salida está guardada, tal como la imprime dbt, en [docs/dbt_build.txt](docs/dbt_build.txt). Termina así:
+La tarea 6 pide que todos los tests pasen con `dbt build`. La corrida completa construye los 9 modelos y corre los 55 tests: 64 de 64 nodos con éxito. La salida está guardada, tal como la imprime dbt, en [docs/dbt_build.txt](docs/dbt_build.txt). Termina así:
 
 ```text
 ==================== Execution Summary =====================
-Finished 'build' successfully for target 'dev' [19.6s]
-Processed: 9 models | 54 tests
-Summary: 63 total | 63 success
+Finished 'build' successfully for target 'dev' [23.5s]
+Processed: 9 models | 55 tests
+Summary: 64 total | 64 success
 ```
 
 ### T6.6: DAG con documentación generada

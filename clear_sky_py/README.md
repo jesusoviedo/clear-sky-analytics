@@ -30,7 +30,7 @@ Para generar y ver la documentación con linaje de columnas, seguí la sección 
 
 ## Tests
 
-- **Genéricos:** en los `.yml` de cada capa (`unique`, `not_null`, `relationships`).
+- **Genéricos:** en los `.yml` de cada capa (`unique`, `not_null`, `accepted_values`, `relationships`).
 - **dbt-expectations:** instalado con [packages.yml](packages.yml); sus tests están en [_marts.yml](models/marts/_marts.yml).
 - **Singulares:** en [tests/](tests/). Cada uno devuelve filas solo si se rompe la regla que protege; el detalle está en los README de [staging](models/staging/README.md) y [marts](models/marts/README.md).
 

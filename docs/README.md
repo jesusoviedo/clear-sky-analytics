@@ -1,6 +1,6 @@
 # Documentación
 
-Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/` y se muestran en el [README principal](../README.md). [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 63 de 63 nodos con éxito.
+Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/` y se muestran en el [README principal](../README.md). [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
 
 | Imagen | Qué muestra |
 |---|---|
