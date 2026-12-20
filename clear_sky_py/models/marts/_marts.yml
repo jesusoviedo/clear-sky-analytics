@@ -2,7 +2,9 @@ version: 2
 
 models:
   - name: dim_ciudad
-    description: Una fila por ciudad. Dimensión del pronóstico.
+    description: >
+      Una fila por ciudad. Dimensión del pronóstico. Las coordenadas y la elevación
+      salen de la última extracción de cada ciudad.
     data_tests:
       # el caso de uso pronostica dos ciudades: Asunción y Encarnación
       - dbt_expectations.expect_table_row_count_to_equal:
@@ -13,8 +15,16 @@ models:
         description: PK. Hash md5 del nombre de la ciudad en minúsculas.
         data_tests: [unique, not_null]
       - name: ciudad
-        description: Nombre de la ciudad.
-        data_tests: [unique, not_null]
+        description: >
+          Nombre de la ciudad, tal como lo agrega el conector de Airbyte (sin tilde):
+          Asuncion o Encarnacion.
+        data_tests:
+          - unique
+          - not_null
+          # dominio: solo las ciudades configuradas en el conector
+          - accepted_values:
+              arguments:
+                values: ['Asuncion', 'Encarnacion']
       - name: latitud
         description: Latitud del punto de grilla de Open-Meteo, no la pedida.
       - name: longitud
