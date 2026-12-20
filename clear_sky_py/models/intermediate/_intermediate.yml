@@ -39,11 +39,13 @@ models:
       - name: es_actual
         description: Verdadero solo en la versión vigente de cada asteroide.
 
-  - name: int_pronostico_horas
+  - name: int_horas_utc
     description: >
-      Horas UTC distintas con pronóstico de Open-Meteo. Una fila = una hora UTC.
-      Es la base de dim_fecha.
+      Serie continua de horas UTC, desde la mínima hasta la máxima de las dos fuentes
+      (horas del pronóstico y horas de los acercamientos truncadas a la hora). Una fila =
+      una hora UTC. Es la base de dim_fecha: cubre los acercamientos del día 8 de NeoWs,
+      que no tienen pronóstico, y no deja huecos cuando no hubo syncs.
     columns:
       - name: fecha_hora_utc
-        description: Hora pronosticada, en UTC.
+        description: Hora UTC.
         data_tests: [unique, not_null]

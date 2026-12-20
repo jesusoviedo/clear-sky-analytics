@@ -68,7 +68,7 @@ uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
 |---|---|
 | T5.1 | Proyecto dbt (v2): [dbt_project.yml](clear_sky_py/dbt_project.yml), [profiles.yml](clear_sky_py/profiles.yml) |
 | T5.2 | [stg_open_meteo__prediccion.sql](clear_sky_py/models/staging/stg_open_meteo__prediccion.sql), [stg_nasa_neows__acercamiento_asteroide.sql](clear_sky_py/models/staging/stg_nasa_neows__acercamiento_asteroide.sql) |
-| T5.3 | [int_asteroide_versiones.sql](clear_sky_py/models/intermediate/int_asteroide_versiones.sql), [int_pronostico_horas.sql](clear_sky_py/models/intermediate/int_pronostico_horas.sql) |
+| T5.3 | [int_asteroide_versiones.sql](clear_sky_py/models/intermediate/int_asteroide_versiones.sql), [int_horas_utc.sql](clear_sky_py/models/intermediate/int_horas_utc.sql) |
 | T5.4 | Pendiente (Star Schema en `clear_sky_py/models/marts/`) |
 | T5.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml) |
 | T5.6 | Pendiente (captura en `docs/img/`) |
