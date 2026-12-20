@@ -90,7 +90,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 | T6.3 | 4 tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml): `expect_table_row_count_to_equal` (`dim_ciudad`), `expect_column_values_to_be_between` (`dim_fecha.hora_utc` y `fct_pronostico_por_ciudad.nubosidad_pct`), `expect_column_values_to_be_of_type` (`dim_fecha.id_fecha`) |
 | T6.4 | [assert_raw_neo_sin_api_key.sql](clear_sky_py/tests/assert_raw_neo_sin_api_key.sql), [assert_om_hourly_units_esperadas.sql](clear_sky_py/tests/assert_om_hourly_units_esperadas.sql), [assert_stg_om_168_horas_por_registro.sql](clear_sky_py/tests/assert_stg_om_168_horas_por_registro.sql), [assert_dim_fecha_tabla_3.sql](clear_sky_py/tests/assert_dim_fecha_tabla_3.sql), [assert_dim_fecha_sin_huecos.sql](clear_sky_py/tests/assert_dim_fecha_sin_huecos.sql), [assert_dim_asteroide_scd2_valido.sql](clear_sky_py/tests/assert_dim_asteroide_scd2_valido.sql), [assert_fct_acercamiento_sin_perdidas.sql](clear_sky_py/tests/assert_fct_acercamiento_sin_perdidas.sql), [assert_fct_pronostico_cielo_despejado.sql](clear_sky_py/tests/assert_fct_pronostico_cielo_despejado.sql) |
 | T6.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
-| T6.6 | Pendiente (captura en `docs/img/`) |
+| T6.6 | [t6_6_fct_acercamiento_general.png](docs/img/t6_6_fct_acercamiento_general.png), [t6_6_fct_acercamiento_columnas.png](docs/img/t6_6_fct_acercamiento_columnas.png) (ver «Capturas») |
 
 ## Capturas
 
@@ -105,3 +105,15 @@ El DAG se muestra en dos capturas, una por fuente, porque dbt docs v2 no entra e
 **Open-Meteo:** raw → staging → intermediate (`int_horas_utc`) → marts (`dim_fecha`, `fct_pronostico_por_ciudad`, `dim_ciudad`).
 
 ![DAG de Open-Meteo](docs/img/t5_6_dag_open_meteo.png)
+
+### T6.6: DAG con documentación generada
+
+La documentación de `fct_acercamiento_asteroide` en dbt docs v2 se reparte en dos pestañas, así que son dos capturas.
+
+**Pestaña General:** la descripción del modelo (grano, versión SCD 2 vigente en `fecha_extraccion` y deduplicación en las consultas) y su linaje. Arriba están los modelos y la fuente de los que depende (`dim_asteroide`, `int_asteroide_versiones`, `stg_nasa_neows__acercamiento_asteroide` y `neo_obtener_lista_asteroide`), y abajo sus 7 tests.
+
+![fct_acercamiento_asteroide: descripción y linaje](docs/img/t6_6_fct_acercamiento_general.png)
+
+**Pestaña Columns:** las 6 columnas, con su tipo y su descripción.
+
+![fct_acercamiento_asteroide: columnas documentadas](docs/img/t6_6_fct_acercamiento_columnas.png)
