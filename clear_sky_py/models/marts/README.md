@@ -1,6 +1,6 @@
 # Marts
 
-Acá se responde la pregunta del proyecto. El Star Schema (Kimball) separa los dos procesos de negocio, el pronóstico del tiempo y el acercamiento de asteroides, y los une por la hora en que ocurren. Para saber qué acercamientos se pueden observar, una consulta toma la última versión de cada acercamiento y de cada pronóstico, los cruza por `id_fecha` y se queda con las horas que están en la ventana de observación y tienen el cielo despejado (la consulta 1 de la tarea 4).
+Acá se responde la pregunta del caso de uso. El Star Schema (Kimball) separa los dos procesos de negocio, el pronóstico del tiempo y el acercamiento de asteroides, y los une por la hora en que ocurren. Para saber qué acercamientos se pueden observar, una consulta toma la última versión de cada acercamiento y de cada pronóstico, los cruza por `id_fecha` y se queda con las horas que están en la ventana de observación y tienen el cielo despejado (la consulta 1 de la tarea 4).
 Se materializan como tablas en el schema `marts`; la documentación y los tests están en [_marts.yml](_marts.yml).
 
 Hay dos procesos de negocio, el pronóstico del tiempo y el acercamiento de asteroides, así que hay dos tablas de hechos. Las une `dim_fecha`, una dimensión conformada: los dos hechos apuntan a la misma fila cuando ocurren en la misma hora UTC, y eso permite cruzarlos (drill-across).

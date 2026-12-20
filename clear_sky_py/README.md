@@ -15,7 +15,7 @@ Desde esta carpeta:
 ```bash
 uv run --env-file ../.env dbt debug             # verifica la conexión a MotherDuck
 uv run --env-file ../.env dbt deps              # instala dbt_expectations y su dependencia dbt_date
-uv run --env-file ../.env dbt parse             # valida el proyecto
+uv run --env-file ../.env dbt parse             # valida el proyecto dbt
 uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
 uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
 ```

@@ -2,13 +2,13 @@
 
 ![Cielo nocturno sobre una ciudad, con un asteroide cruzando entre nubes dispersas](docs/img/portada.svg)
 
-Pipeline de datos que cruza el pronóstico del tiempo con los acercamientos de asteroides a la Tierra, para saber desde qué ciudad de Paraguay vale la pena mirar el cielo. Es el proyecto `clear-sky-analytics` del curso Introducción a la Integración de Datos de la Maestría en Inteligencia Artificial y Análisis de Datos (Facultad Politécnica, Universidad Nacional de Asunción).
+Pipeline de datos que cruza el pronóstico del tiempo con los acercamientos de asteroides a la Tierra, para saber desde qué ciudad de Paraguay vale la pena mirar el cielo. Este repositorio acompaña al curso Introducción a la Integración de Datos de la Maestría en Inteligencia Artificial y Análisis de Datos (Facultad Politécnica, Universidad Nacional de Asunción).
 
 ## El caso de uso
 
 La pregunta es simple: **¿va a estar despejado en una ciudad de Paraguay cuando pase un asteroide cerca de la Tierra?**
 
-Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA NeoWs** dice qué asteroides se acercan a la Tierra, cuándo es el máximo acercamiento y a qué distancia, velocidad y tamaño, y si son potencialmente peligrosos. **Open-Meteo** da el pronóstico hora por hora de temperatura, precipitación y nubosidad para Asunción y Encarnación. Ninguna sola alcanza: un acercamiento a mediodía o con el cielo cubierto no sirve para observar. El proyecto las une por la hora UTC y se queda con los acercamientos que caen de noche (entre las 20 y las 5, hora local) con nubosidad de hasta el 25 %.
+Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA NeoWs** dice qué asteroides se acercan a la Tierra, cuándo es el máximo acercamiento y a qué distancia, velocidad y tamaño, y si son potencialmente peligrosos. **Open-Meteo** da el pronóstico hora por hora de temperatura, precipitación y nubosidad para Asunción y Encarnación. Ninguna sola alcanza: un acercamiento a mediodía o con el cielo cubierto no sirve para observar. El pipeline las une por la hora UTC y se queda con los acercamientos que caen de noche (entre las 20 y las 5, hora local) con nubosidad de hasta el 25 %.
 
 ## Cómo viaja el dato
 
@@ -27,11 +27,11 @@ Todo empieza en **Airbyte**, con dos conectores hechos en el Connector Builder. 
 
 Los datos crudos llegan a **MotherDuck**, a la base `clear_sky_py`, en el schema `raw`, con un prefijo por fuente (`om_`, `neo_`). A partir de ahí trabaja **dbt**, que escribe en sus propios schemas sin tocar los datos crudos. En **staging** desanida las listas que traen las APIs, castea los números que NeoWs manda como texto y renombra todo a español. En **intermediate** prepara dos piezas que el modelo necesita: las versiones de cada asteroide a medida que NASA corrige sus datos, y una serie continua de horas que cubre las dos fuentes. En **marts** arma un Star Schema (Kimball), con un hecho para el pronóstico, otro para los acercamientos y la dimensión de fechas que los une. Como se guardan todas las extracciones, la deduplicación (quedarse con la última por clave natural) se hace en las consultas.
 
-## Recorrido por el proyecto
+## Recorrido por el repositorio
 
 Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada punto de las tareas 5 y 6. Si preferís el checklist, está al final, plegado.
 
-**El proyecto y sus fuentes.** El proyecto dbt vive en [clear_sky_py/](clear_sky_py/README.md) y corre con dbt v2. [dbt_project.yml](clear_sky_py/dbt_project.yml) define un schema y una materialización por capa, y [profiles.yml](clear_sky_py/profiles.yml) lo conecta a MotherDuck (T5.1). Las dos tablas crudas están declaradas en [_sources.yml](clear_sky_py/models/staging/_sources.yml), con sus tipos, descripciones, tests y freshness (T5.5).
+**dbt y sus fuentes.** El proyecto dbt vive en [clear_sky_py/](clear_sky_py/README.md) y corre con dbt v2. [dbt_project.yml](clear_sky_py/dbt_project.yml) define un schema y una materialización por capa, y [profiles.yml](clear_sky_py/profiles.yml) lo conecta a MotherDuck (T5.1). Las dos tablas crudas están declaradas en [_sources.yml](clear_sky_py/models/staging/_sources.yml), con sus tipos, descripciones, tests y freshness (T5.5).
 
 **Staging: ordenar lo que llega.** Hay un modelo por fuente (T5.2). [stg_open_meteo__prediccion](clear_sky_py/models/staging/stg_open_meteo__prediccion.sql) convierte cada respuesta de 168 horas en una fila por ciudad, hora y extracción. [stg_nasa_neows__acercamiento_asteroide](clear_sky_py/models/staging/stg_nasa_neows__acercamiento_asteroide.sql) desanida cada acercamiento y castea las distancias y velocidades. El detalle está en el [README de staging](clear_sky_py/models/staging/README.md).
 
@@ -44,7 +44,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 - **dbt-expectations (T6.1 y T6.3):** el paquete se instala con [packages.yml](clear_sky_py/packages.yml), y sus cuatro tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml) controlan rangos, tipos y que haya exactamente dos ciudades.
 - **Singulares (T6.4):** ocho, en [clear_sky_py/tests/](clear_sky_py/tests/). Protegen lo que más importa: que la API key de NASA no quede guardada, que el SCD 2 no tenga versiones solapadas, que `dim_fecha` reproduzca los ejemplos del diseño y que ningún join pierda filas.
 
-**Documentación: el mapa del proyecto.** Los nueve modelos y todas sus columnas están descritos en los `.yml` (T6.5). dbt docs dibuja con eso el DAG y el linaje de columnas. Las capturas están más abajo (T5.6 y T6.6).
+**Documentación: el mapa del pipeline.** Los nueve modelos y todas sus columnas están descritos en los `.yml` (T6.5). dbt docs dibuja con eso el DAG y el linaje de columnas. Las capturas están más abajo (T5.6 y T6.6).
 
 <details>
 <summary>Checklist de consignas (T5.1–T6.6)</summary>
@@ -82,14 +82,14 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
    echo 'MOTHERDUCK_TOKEN=<tu token de MotherDuck>' > .env
    ```
 
-2. Instalar las dependencias y correr el proyecto:
+2. Instalar las dependencias y correr el pipeline de dbt:
 
    ```bash
    uv sync                                         # instala Python 3.14 y dbt v2 según uv.lock
    cd clear_sky_py
    uv run --env-file ../.env dbt debug             # verifica la conexión a MotherDuck
    uv run --env-file ../.env dbt deps              # instala dbt_expectations y su dependencia dbt_date
-   uv run --env-file ../.env dbt parse             # valida el proyecto
+   uv run --env-file ../.env dbt parse             # valida el proyecto dbt
    uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
    uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
    ```
@@ -136,7 +136,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 
 ### T5.6: DAG generado por dbt docs
 
-dbt docs v2 no muestra el proyecto entero en una sola vista legible, así que el DAG va en dos capturas, una por fuente. Los dos caminos se encuentran en `int_horas_utc` y `dim_fecha`, la dimensión conformada que comparten los dos hechos.
+dbt docs v2 no muestra el DAG entero en una sola vista legible, así que el DAG va en dos capturas, una por fuente. Los dos caminos se encuentran en `int_horas_utc` y `dim_fecha`, la dimensión conformada que comparten los dos hechos.
 
 **NASA NeoWs:** raw → staging → intermediate (`int_horas_utc`, `int_asteroide_versiones`) → marts (`dim_fecha`, `dim_asteroide`, `fct_acercamiento_asteroide`).
 
