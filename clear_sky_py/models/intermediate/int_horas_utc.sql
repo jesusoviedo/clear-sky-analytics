@@ -1,3 +1,6 @@
+-- El análisis estático estricto de dbt v2 no reconoce esta expresión de DuckDB; se usa baseline.
+{{ config(static_analysis='baseline') }}
+
 -- Serie continua de horas UTC, base de dim_fecha (tarea 4: una fila por hora UTC).
 -- Cubre las dos fuentes: Open-Meteo trae 7 días y NeoWs 8 (tarea 3), así que los
 -- acercamientos del día 8 también tienen su hora. Al ser continua, no deja huecos

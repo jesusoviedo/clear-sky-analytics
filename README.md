@@ -46,6 +46,17 @@ uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
 uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
 ```
 
+Documentación con linaje de columnas (dbt docs v2, en `http://127.0.0.1:8580`):
+
+```bash
+# desde clear_sky_py/
+uv run --env-file ../.env dbt compile --static-analysis strict --generate-info-schema  # escribe el linaje en target/info_schema/
+uv run --env-file ../.env dbt docs generate --no-compile                               # genera el sitio sin recompilar
+uv run --env-file ../.env dbt docs serve                                               # sirve el sitio; Ctrl+C para detenerlo
+```
+
+El `compile` con `--static-analysis strict --generate-info-schema` es necesario: con `dbt build --static-analysis strict` seguido de `dbt docs generate --no-compile`, el sitio queda sin linaje de columnas. El navegador necesita conexión a internet, porque el sitio carga DuckDB-WASM desde un CDN.
+
 ## Estructura de carpetas
 
 ```text

@@ -40,6 +40,6 @@ Además de los tests genéricos de [_sources.yml](_sources.yml) y [_staging.yml]
 
 | Test | Qué protege |
 |---|---|
-| [assert_raw_neo_sin_api_key](../../tests/assert_raw_neo_sin_api_key.sql) | Ninguna fila cruda de NeoWs contiene la API key de NASA (tarea 3, query 2). Si el conector dejara de quitar `links` y `sentry_data`, la key quedaría guardada en claro. |
+| [assert_raw_neo_sin_api_key](../../tests/assert_raw_neo_sin_api_key.sql) | Ninguna fila cruda de NeoWs contiene la API key de NASA (tarea 3, query 2). Si el conector dejara de quitar `links` y `sentry_data`, la key quedaría guardada en claro. Usa `config(static_analysis='baseline')` porque el análisis estricto no reconoce la conversión de la fila entera a texto. |
 | [assert_om_hourly_units_esperadas](../../tests/assert_om_hourly_units_esperadas.sql) | `hourly_units` trae `iso8601`, `°C`, `mm` y `%`. Detecta si Open-Meteo cambia de unidad; en ese caso, se normaliza en staging. |
 | [assert_stg_om_168_horas_por_registro](../../tests/assert_stg_om_168_horas_por_registro.sql) | El desanidado de `hourly` no pierde ni duplica horas: 168 por registro de Airbyte. |
