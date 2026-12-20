@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: stg_open_meteo__prediccion
+    description: >
+      Pronóstico de Open-Meteo desanidado, tipado y renombrado. Una fila = una ciudad
+      × una hora pronosticada × una extracción (168 filas por registro de Airbyte).
+      Se conservan todas las extracciones; la deduplicación se hace en las consultas.
+    data_tests:
+      - unique:
+          column_name: "id_registro_airbyte || '|' || fecha_hora_utc"
+    columns:
+      - name: id_registro_airbyte
+        description: >
+          Identificador del registro asignado por Airbyte (_airbyte_raw_id). Se repite
+          en las 168 horas de un registro; es única junto con fecha_hora_utc.
+        data_tests: [not_null]
+      - name: ciudad
+        description: Nombre de la ciudad, agregado en el conector. Identifica la ciudad.
+        data_tests: [not_null]
+      - name: latitud
+        description: Latitud del punto de grilla de Open-Meteo, no la pedida.
+      - name: longitud
+        description: Longitud del punto de grilla de Open-Meteo, no la pedida.
+      - name: elevacion_m
+        description: Elevación en metros del punto de grilla.
+      - name: fecha_hora_utc
+        description: Hora pronosticada, en UTC.
+        data_tests: [not_null]
+      - name: temperatura_celsius
+        description: Temperatura a 2 m, en °C.
+      - name: precipitacion_mm
+        description: Precipitación, en mm.
+      - name: nubosidad_pct
+        description: Nubosidad total, en %.
+      - name: fecha_extraccion
+        description: >
+          Momento de la extracción en UTC (_airbyte_extracted_at). Distingue las
+          versiones del pronóstico de una misma ciudad y hora.
+        data_tests: [not_null]
+
+  - name: stg_nasa_neows__asteroide
+    description: >
+      Acercamientos de NASA NeoWs desanidados, tipados y renombrados. Una fila = un
+      acercamiento de un asteroide según una extracción (en /feed, uno por registro de Airbyte).
+      Se conservan todas las extracciones; la deduplicación se hace en las consultas.
+    columns:
+      - name: id_registro_airbyte
+        description: Identificador del registro asignado por Airbyte (_airbyte_raw_id).
+        data_tests: [unique, not_null]
+      - name: id_asteroide
+        description: Identificador del asteroide en NeoWs (clave natural).
+        data_tests: [not_null]
+      - name: nombre_asteroide
+        description: Designación del asteroide.
+      - name: url_ficha_jpl
+        description: Ficha del asteroide en el Small-Body Database de JPL.
+      - name: magnitud_absoluta_h
+        description: Magnitud absoluta H; cuanto menor, más brillante y en general más grande.
+      - name: es_potencialmente_peligroso
+        description: Clasificación de NASA como potencialmente peligroso.
+      - name: es_monitoreado_sentry
+        description: Verdadero si el asteroide está en el sistema Sentry de monitoreo de impactos.
+      - name: diametro_min_km
+        description: Diámetro mínimo estimado, en km.
+      - name: diametro_max_km
+        description: Diámetro máximo estimado, en km.
+      - name: fecha_hora_acercamiento_utc
+        description: >
+          Instante del máximo acercamiento (close_approach_date_full), tomado como UTC.
+          JPL suele usar TDB, que difiere en alrededor de un minuto.
+      - name: distancia_minima_km
+        description: Distancia mínima a la Tierra, en km (miss_distance, casteada desde texto).
+      - name: velocidad_relativa_kmh
+        description: Velocidad relativa, en km/h (relative_velocity, casteada desde texto).
+      - name: fecha_extraccion
+        description: >
+          Momento de la extracción en UTC (_airbyte_extracted_at). Distingue las
+          versiones de un mismo asteroide.
+        data_tests: [not_null]
