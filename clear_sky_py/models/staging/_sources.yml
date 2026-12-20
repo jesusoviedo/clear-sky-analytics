@@ -2,25 +2,52 @@ version: 2
 
 sources:
   - name: raw
+    description: >
+      Datos crudos que Airbyte carga en MotherDuck con syncs Full Refresh | Append:
+      cada sync agrega filas y no reemplaza, así que la misma ciudad o el mismo
+      asteroide aparece una vez por extracción. La versión se distingue por
+      _airbyte_extracted_at y la deduplicación se hace en dbt.
     database: clear_sky_py
     schema: raw
+    config:
+      loaded_at_field: _airbyte_extracted_at
     tables:
       - name: om_obtener_prediccion
+        description: >
+          Open-Meteo (/v1/forecast). Una fila = una ciudad en una sync, con 168 horas
+          de pronóstico en listas dentro de hourly. Sync cada hora, solo con el equipo encendido.
+        config:
+          freshness:
+            warn_after: {count: 6, period: hour}
+            error_after: {count: 48, period: hour}
         columns:
           - name: city
             data_type: varchar
+            description: >
+              Nombre de la ciudad, agregado en el conector con Add Fields. Identifica la
+              ciudad, porque las coordenadas devueltas son las de la grilla de Open-Meteo.
           - name: hourly
             data_type: json
+            description: >
+              Listas paralelas de 168 posiciones: time (hora UTC), temperature_2m,
+              precipitation y cloud_cover.
           - name: latitude
             data_type: decimal(38,9)
+            description: Latitud del punto de grilla de Open-Meteo, no la pedida.
           - name: timezone
             data_type: varchar
+            description: Zona horaria de la respuesta; constante (GMT), se descarta.
           - name: elevation
             data_type: decimal(38,9)
+            description: Elevación en metros del punto de grilla.
           - name: longitude
             data_type: decimal(38,9)
+            description: Longitud del punto de grilla de Open-Meteo, no la pedida.
           - name: hourly_units
             data_type: json
+            description: >
+              Unidad de cada lista de hourly (°C, mm, %). Se valida con un test para
+              detectar si la fuente cambia de unidad.
           - name: generationtime_ms
             data_type: decimal(38,9)
           - name: utc_offset_seconds
@@ -29,33 +56,65 @@ sources:
             data_type: varchar
           - name: _airbyte_raw_id
             data_type: varchar
+            description: Identificador del registro asignado por Airbyte.
+            data_tests: [unique, not_null]
           - name: _airbyte_extracted_at
             data_type: timestamp
+            description: >
+              Momento de la extracción, en UTC. Con Append distingue las versiones del
+              pronóstico de una misma ciudad y hora.
           - name: _airbyte_meta
             data_type: json
+
       - name: neo_obtener_lista_asteroide
+        description: >
+          NASA NeoWs (/neo/rest/v1/feed). Una fila = un asteroide en una sync, con su
+          acercamiento dentro de close_approach_data. Sync diario a las 07:00 de Paraguay,
+          con una ventana de hoy + 7 días, así que cada asteroide se repite en varias syncs.
+        config:
+          freshness:
+            warn_after: {count: 30, period: hour}
+            error_after: {count: 72, period: hour}
         columns:
           - name: id
             data_type: varchar
+            description: Identificador del asteroide en NeoWs (clave natural).
           - name: name
             data_type: varchar
+            description: Designación del asteroide.
           - name: nasa_jpl_url
             data_type: varchar
+            description: Ficha del asteroide en el Small-Body Database de JPL.
           - name: is_sentry_object
             data_type: boolean
+            description: Verdadero si el asteroide está en el sistema Sentry de monitoreo de impactos.
           - name: neo_reference_id
             data_type: varchar
+            description: Repite id; se descarta.
           - name: estimated_diameter
             data_type: json
+            description: >
+              Diámetro mínimo y máximo estimado en kilómetros, metros, millas y pies.
+              Los valores llegan como números.
           - name: close_approach_data
             data_type: json
+            description: >
+              Lista de acercamientos (en /feed, uno por fecha). Distancias y velocidades
+              llegan como texto y se castean en dbt.
           - name: absolute_magnitude_h
             data_type: decimal(38,9)
+            description: Magnitud absoluta H; cuanto menor, más brillante y en general más grande.
           - name: is_potentially_hazardous_asteroid
             data_type: boolean
+            description: Clasificación de NASA como potencialmente peligroso.
           - name: _airbyte_raw_id
             data_type: varchar
+            description: Identificador del registro asignado por Airbyte.
+            data_tests: [unique, not_null]
           - name: _airbyte_extracted_at
             data_type: timestamp
+            description: >
+              Momento de la extracción, en UTC. Con Append distingue las versiones de un
+              mismo asteroide.
           - name: _airbyte_meta
             data_type: json
