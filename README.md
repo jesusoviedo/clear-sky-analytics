@@ -74,7 +74,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 - Python 3.14, fijado en `.python-version`.
 - [uv](https://docs.astral.sh/uv/), que instala dbt v2 (`dbt~=2.0.20` en `pyproject.toml`).
 - Una cuenta de MotherDuck con la base `clear_sky_py` y el schema `raw` cargado por Airbyte.
-- Para programar el pipeline: Airbyte corriendo en local, con las dos connections creadas y una Application para usar su API.
+- Para programar el pipeline: Airbyte corriendo en local, con las dos connections creadas y una Application para usar su API. El [README de airbyte](airbyte/README.md) explica cómo configurarlo.
 
 ## Puesta en marcha
 
@@ -124,6 +124,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 
 ```text
 .
+├── airbyte/                   # configuración de Airbyte: fuentes, destino y connections
 ├── clear_sky_py/              # proyecto dbt
 │   ├── models/
 │   │   ├── staging/           # fuentes raw (_sources.yml) y modelos stg_
