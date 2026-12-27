@@ -74,12 +74,15 @@ def disparar_sync(connection_id):
 def esperar_sync(job_id):
     """Consulta un job de Airbyte hasta que termina.
 
+    Los estados finales son succeeded, failed y cancelled. Con cualquier otro sigue esperando:
+    incomplete, por ejemplo, indica que falló un intento y que Airbyte todavía puede reintentar.
+
     Args:
         job_id (int): id del job a esperar.
 
     Raises:
         httpx.HTTPStatusError: si Airbyte responde con error.
-        RuntimeError: si el job termina en un estado distinto de succeeded.
+        RuntimeError: si el job termina en failed o cancelled.
         TimeoutError: si el job no termina en SEGUNDOS_MAXIMOS_DE_ESPERA.
     """
     logger = get_run_logger()
@@ -95,7 +98,7 @@ def esperar_sync(job_id):
 
         if status == "succeeded":
             return
-        if status not in ("pending", "running"):
+        if status in ("failed", "cancelled"):
             raise RuntimeError(f"El job {job_id} de Airbyte terminó en {status}")
         if time.monotonic() - inicio > SEGUNDOS_MAXIMOS_DE_ESPERA:
             raise TimeoutError(
