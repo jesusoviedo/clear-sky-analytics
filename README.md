@@ -19,7 +19,7 @@ Open-Meteo ─┐     ▼                          ▼   ┌─ staging ─ inte
 NASA NeoWs ─┘                                    └─ tests y documentación
 ```
 
-**Prefect** marca el ritmo: en el horario de cada fuente dispara su sincronización y, cuando termina bien, corre dbt. De traer los datos se encarga **Airbyte**, con dos conectores hechos en el Connector Builder. Open-Meteo se sincroniza cada hora, porque el pronóstico cambia durante el día, y NeoWs una vez por día a las 07:00 de Paraguay, con una ventana de hoy más 7 días. Las dos sincronizaciones usan Full Refresh | Append: cada corrida agrega filas en lugar de reemplazarlas, así que la base guarda la historia de cada pronóstico y de cada acercamiento.
+**Prefect** marca el ritmo: en el horario de cada fuente dispara su sincronización y, cuando termina bien, corre dbt. De traer los datos se encarga **Airbyte**, con dos [conectores propios](airbyte/README.md#fuentes) hechos en el Connector Builder. Open-Meteo se sincroniza cada hora, porque el pronóstico cambia durante el día, y NeoWs una vez por día a las 07:00 de Paraguay, con una ventana de hoy más 7 días. Las dos sincronizaciones usan Full Refresh | Append: cada corrida agrega filas en lugar de reemplazarlas, así que la base guarda la historia de cada pronóstico y de cada acercamiento.
 
 | Fuente | Tabla en `raw` | Frecuencia |
 |---|---|---|
@@ -31,6 +31,8 @@ Los datos crudos llegan a **MotherDuck**, a la base `clear_sky_py`, en el schema
 ## Recorrido por el repositorio
 
 Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada punto de las tareas 5 y 6. Si preferís el checklist, está al final, plegado.
+
+**Extracción y carga: de las APIs a MotherDuck.** Los dos conectores de Airbyte están exportados como YAML: [open_meteo.yaml](airbyte/connectors/open_meteo.yaml) hace un pedido por ciudad y [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml) trae un registro por asteroide y quita los campos donde NASA repite la API key. Vienen de la tarea 3 y son el punto de partida de las tareas 5 y 6. El [README de airbyte](airbyte/README.md) explica cómo instalar Airbyte, importar los conectores y crear el destino y las connections.
 
 **dbt y sus fuentes.** El proyecto dbt vive en [clear_sky_py/](clear_sky_py/README.md) y corre con dbt v2. [dbt_project.yml](clear_sky_py/dbt_project.yml) define un schema y una materialización por capa, y [profiles.yml](clear_sky_py/profiles.yml) lo conecta a MotherDuck (T5.1). Las dos tablas crudas están declaradas en [_sources.yml](clear_sky_py/models/staging/_sources.yml), con sus tipos, descripciones, tests y freshness (T5.5).
 
@@ -73,8 +75,8 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 
 - Python 3.14, fijado en `.python-version`.
 - [uv](https://docs.astral.sh/uv/), que instala dbt v2 (`dbt~=2.0.20` en `pyproject.toml`).
-- Una cuenta de MotherDuck con la base `clear_sky_py` y el schema `raw` cargado por Airbyte.
-- Para programar el pipeline: Airbyte corriendo en local, con las dos connections creadas y una Application para usar su API. El [README de airbyte](airbyte/README.md) explica cómo configurarlo.
+- Una cuenta de MotherDuck con la base `clear_sky_py` y el schema `raw` cargado por Airbyte. Si todavía no hay datos, primero hay que seguir el [README de airbyte](airbyte/README.md).
+- Para programar el pipeline: Airbyte corriendo en local, con las dos connections creadas y una [Application](airbyte/README.md#application-para-la-api) para usar su API.
 
 ## Puesta en marcha
 
