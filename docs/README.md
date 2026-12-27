@@ -1,6 +1,6 @@
 # Documentación
 
-Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/`: las de dbt se muestran en el [README principal](../README.md) y las de la orquestación (prefijo `t7_`), en el [README de orchestration](../orchestration/README.md). [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
+Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/`: las de dbt y MotherDuck se muestran en el [README principal](../README.md) y las de Airbyte y Prefect, en el [README de orchestration](../orchestration/README.md). [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
 
 | Imagen | Qué muestra |
 |---|---|
@@ -12,6 +12,7 @@ Esta carpeta reúne el material visual del repositorio y la evidencia de las cor
 | [t7_airbyte_application.png](img/t7_airbyte_application.png) | La página Applications de Airbyte, de donde salen las credenciales de la API. |
 | [t7_airbyte_connections_manual.png](img/t7_airbyte_connections_manual.png) | Las connections de NASA NeoWs y Open-Meteo en modo Manual: los horarios los maneja Prefect. |
 | [t7_env.png](img/t7_env.png) | El `.env` con todas las variables del pipeline y los valores sensibles tapados. |
+| [t7_motherduck_schemas.png](img/t7_motherduck_schemas.png) | Las tablas y vistas de cada schema en MotherDuck, con los nueve modelos de dbt (tarea 7, punto 2). |
 | [t7_prefect_deployments.png](img/t7_prefect_deployments.png) | Los dos deployments de Prefect activos, con sus horarios. |
 | [t7_prefect_flow_run.png](img/t7_prefect_flow_run.png) | Una corrida completa: sync, espera y `dbt build`. |
 | [t7_prefect_logs_dbt.png](img/t7_prefect_logs_dbt.png) | El final de los logs de esa corrida: `dbt build` con 64 de 64 nodos con éxito. |

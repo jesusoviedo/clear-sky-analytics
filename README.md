@@ -79,7 +79,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | Consigna | Archivo |
 |---|---|
 | T7.1 | Airbyte: connections a MotherDuck funcionando. El enunciado pide MySQL como fuente; con el visto bueno del profesor, se usan las dos APIs de la tarea 3, Open-Meteo y NASA NeoWs. [README de airbyte](airbyte/README.md), [open_meteo.yaml](airbyte/connectors/open_meteo.yaml), [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml), [t7_airbyte_connections_manual.png](docs/img/t7_airbyte_connections_manual.png) |
-| T7.2 | dbt: modelos en `main_staging` y `main_marts` ejecutándose. Acá son los schemas `staging` y `marts`, por la macro [generate_schema_name.sql](clear_sky_py/macros/generate_schema_name.sql); se mantuvieron así porque vienen del diseño de las tareas 4 a 6. [clear_sky_py/](clear_sky_py/README.md), [t7_prefect_logs_dbt.png](docs/img/t7_prefect_logs_dbt.png), [dbt_build.txt](docs/dbt_build.txt). **Pendiente:** la captura de los schemas en MotherDuck (`docs/img/t7_motherduck_schemas.png`) |
+| T7.2 | dbt: modelos en `main_staging` y `main_marts` ejecutándose. Acá son los schemas `staging` y `marts`, por la macro [generate_schema_name.sql](clear_sky_py/macros/generate_schema_name.sql); se mantuvieron así porque vienen del diseño de las tareas 4 a 6. [clear_sky_py/](clear_sky_py/README.md), [t7_prefect_logs_dbt.png](docs/img/t7_prefect_logs_dbt.png), [dbt_build.txt](docs/dbt_build.txt), [t7_motherduck_schemas.png](docs/img/t7_motherduck_schemas.png) (ver «Capturas») |
 | T7.3 | Prefect: pipeline completo, con el `.env` configurado. [pipeline.py](orchestration/pipeline.py), [.env.example](.env.example), [README de orchestration](orchestration/README.md), [t7_env.png](docs/img/t7_env.png) |
 | T7.4 | Metabase: dashboard con al menos 5 visualizaciones y 2 filtros. **Pendiente** |
 | T7.5 | Capturas de Prefect con una ejecución exitosa: [t7_prefect_flow_run.png](docs/img/t7_prefect_flow_run.png), [t7_prefect_deployments.png](docs/img/t7_prefect_deployments.png), [t7_prefect_serve.png](docs/img/t7_prefect_serve.png). **Pendiente:** la captura del dashboard |
@@ -157,7 +157,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 ├── orchestration/             # orquestación con Prefect, con su README
 │   └── pipeline.py            # flow de Prefect: sync de Airbyte, dbt build y sus horarios
 ├── docs/
-│   ├── img/                   # portada y capturas de dbt docs, Airbyte y Prefect
+│   ├── img/                   # portada y capturas de dbt docs, Airbyte, Prefect y MotherDuck
 │   └── dbt_build.txt          # salida de dbt build (64 de 64)
 ├── .env.example               # variables de entorno, sin secretos
 ├── pyproject.toml             # dependencias (uv)
@@ -203,6 +203,14 @@ Como ejemplo de la documentación, `fct_acercamiento_asteroide`. dbt docs v2 la 
 **Pestaña Columns:** las 6 columnas, con su tipo y su descripción.
 
 ![fct_acercamiento_asteroide: columnas documentadas](docs/img/t6_6_fct_acercamiento_columnas.png)
+
+### T7.2: modelos de dbt en MotherDuck
+
+Los nueve modelos están en los schemas `staging`, `intermediate` y `marts`; `staging` y `marts` equivalen a `main_staging` y `main_marts` del enunciado. La consulta también muestra la materialización de cada capa: vistas en staging e intermediate, y tablas en marts. En `raw` están las dos tablas que carga Airbyte.
+
+![Consulta en MotherDuck con las tablas y vistas de cada schema](docs/img/t7_motherduck_schemas.png)
+
+Las capturas de Airbyte y Prefect están en el [README de orchestration](orchestration/README.md).
 
 ## Próximos pasos
 
