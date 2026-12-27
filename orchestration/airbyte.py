@@ -20,7 +20,16 @@ SEGUNDOS_MAXIMOS_DE_ESPERA = int(os.getenv("AIRBYTE_SEGUNDOS_MAXIMOS_DE_ESPERA",
 
 
 def obtener_token():
-    """Pide un token de acceso. Vence a los pocos minutos: se pide uno por request."""
+    """Pide un token de acceso a la API de Airbyte.
+
+    El token vence a los pocos minutos, por eso se pide uno nuevo en cada request.
+
+    Returns:
+        str: token para el header Authorization.
+
+    Raises:
+        httpx.HTTPStatusError: si Airbyte rechaza las credenciales o responde con error.
+    """
     respuesta = httpx.post(
         f"{AIRBYTE_URL}/applications/token",
         json={
@@ -35,7 +44,17 @@ def obtener_token():
 
 @task
 def disparar_sync(connection_id):
-    """Dispara el sync de una connection y devuelve el id del job."""
+    """Dispara el sync de una connection de Airbyte.
+
+    Args:
+        connection_id (str): id de la connection a sincronizar.
+
+    Returns:
+        int: id del job que creó Airbyte.
+
+    Raises:
+        httpx.HTTPStatusError: si Airbyte responde con error.
+    """
     respuesta = httpx.post(
         f"{AIRBYTE_URL}/jobs",
         headers={"Authorization": f"Bearer {obtener_token()}"},
@@ -49,7 +68,17 @@ def disparar_sync(connection_id):
 
 @task(timeout_seconds=SEGUNDOS_MAXIMOS_DE_ESPERA)
 def esperar_sync(job_id):
-    """Consulta el job hasta que termina. Falla si no termina en succeeded o si se agota el tiempo."""
+    """Consulta un job de Airbyte hasta que termina.
+
+    Si se agota SEGUNDOS_MAXIMOS_DE_ESPERA, Prefect corta la task y la marca como fallida.
+
+    Args:
+        job_id (int): id del job a esperar.
+
+    Raises:
+        httpx.HTTPStatusError: si Airbyte responde con error.
+        RuntimeError: si el job termina en un estado distinto de succeeded.
+    """
     logger = get_run_logger()
     while True:
         respuesta = httpx.get(
@@ -69,7 +98,14 @@ def esperar_sync(job_id):
 
 @flow
 def sincronizar_fuente(fuente):
-    """Sincroniza una fuente ("neows" u "open_meteo") y espera a que termine."""
+    """Sincroniza una fuente y espera a que termine.
+
+    Args:
+        fuente (str): clave de CONNECTIONS, "neows" u "open_meteo".
+
+    Raises:
+        KeyError: si la fuente no está en CONNECTIONS.
+    """
     job_id = disparar_sync(CONNECTIONS[fuente])
     esperar_sync(job_id)
 
