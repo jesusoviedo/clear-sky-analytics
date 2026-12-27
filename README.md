@@ -71,7 +71,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 - Python 3.14, fijado en `.python-version`.
 - [uv](https://docs.astral.sh/uv/), que instala dbt v2 (`dbt~=2.0.20` en `pyproject.toml`).
 - Una cuenta de MotherDuck con la base `clear_sky_py` y el schema `raw` cargado por Airbyte.
-- Para programar las sincronizaciones: Airbyte corriendo en local, con las dos connections creadas y una Application para usar su API.
+- Para programar el pipeline: Airbyte corriendo en local, con las dos connections creadas y una Application para usar su API.
 
 ## Puesta en marcha
 
@@ -89,15 +89,15 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
    uv sync                                         # instala Python 3.14, dbt v2 y Prefect según uv.lock
    cd clear_sky_py
    uv run --env-file ../.env dbt debug             # verifica la conexión a MotherDuck
-   uv run --env-file ../.env dbt deps              # instala dbt_expectations y su dependencia dbt_date
+   uv run --env-file ../.env dbt deps              # instala dbt_expectations y su dependencia dbt_date (también lo necesita Prefect)
    uv run --env-file ../.env dbt parse             # valida el proyecto dbt
    uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
    uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
    ```
 
-### Sincronizaciones programadas con Prefect
+### Pipeline programado con Prefect
 
-[orchestration/airbyte.py](orchestration/airbyte.py) dispara cada sync por la API de Airbyte y espera a que termine. Si el sync falla o supera el tiempo máximo, la corrida queda como fallida en Prefect. El flow `sincronizar_fuente` recibe la fuente y tiene un deployment por frecuencia:
+[orchestration/pipeline.py](orchestration/pipeline.py) dispara cada sync por la API de Airbyte, espera a que termine y corre `dbt build`, así los marts quedan al día después de cada carga. Si el sync falla o supera el tiempo máximo, dbt no corre; en ese caso, o si dbt falla o supera su propio tiempo máximo, la corrida queda como fallida en Prefect. El flow `actualizar_fuente` recibe la fuente y tiene un deployment por frecuencia:
 
 | Deployment | Fuente | Horario |
 |---|---|---|
@@ -109,15 +109,17 @@ Desde la raíz, con el `.env` completo y cada comando en su terminal:
 ```bash
 uv run prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api  # una sola vez
 uv run prefect server start                                          # servidor y UI en http://127.0.0.1:4200
-uv run python orchestration/airbyte.py                               # atiende los dos horarios; Ctrl+C para detenerlo
+uv run python orchestration/pipeline.py                              # atiende los dos horarios; Ctrl+C para detenerlo
 ```
 
-Los horarios solo corren mientras los dos últimos procesos estén activos. Para no sincronizar dos veces, las connections de Airbyte tienen que estar en modo *Manual*, sin su propio cron.
+Las corridas van de a una: a las 07:00 coinciden los dos horarios, y así nunca hay dos `dbt build` a la vez sobre las mismas tablas.
 
-Para sincronizar una fuente en el momento, con esos procesos activos:
+El último comando no termina solo: el script llama a `serve()`, que tiene que quedar corriendo en una terminal para atender los horarios. Si se cierra esa terminal, se detiene el servidor de Prefect o se apaga el equipo, no se ejecuta ninguna corrida. Para no sincronizar dos veces, las connections de Airbyte tienen que estar en modo *Manual*, sin su propio cron.
+
+Para correr el pipeline de una fuente en el momento, con esos procesos activos:
 
 ```bash
-uv run prefect deployment run 'sincronizar-fuente/neows-diario'
+uv run prefect deployment run 'actualizar-fuente/neows-diario'
 ```
 
 ### Documentación con linaje de columnas
@@ -149,7 +151,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   ├── package-lock.yml
 │   └── profiles.yml
 ├── orchestration/
-│   └── airbyte.py             # flow de Prefect que sincroniza Airbyte, con sus horarios
+│   └── pipeline.py            # flow de Prefect: sync de Airbyte, dbt build y sus horarios
 ├── docs/
 │   ├── img/                   # portada y capturas de dbt docs
 │   └── dbt_build.txt          # salida de dbt build (64 de 64)
@@ -200,7 +202,7 @@ Como ejemplo de la documentación, `fct_acercamiento_asteroide`. dbt docs v2 la 
 
 ## Próximos pasos
 
-- Sumar `dbt build` a la orquestación con Prefect, que hoy cubre los syncs de Airbyte, y construir los reportes en Metabase, como prevé el diseño de la tarea 4.
+- Construir los reportes en Metabase, como prevé el diseño de la tarea 4.
 - Mirar el clima de toda la noche y no solo la hora del acercamiento, agrupando por ciudad y `fecha_noche`. El Star Schema ya lo permite sin cambios.
 
 ## Créditos y fuentes de datos

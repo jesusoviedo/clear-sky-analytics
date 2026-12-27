@@ -1,7 +1,9 @@
-"""Tasks de Prefect que disparan y esperan los syncs de Airbyte."""
+"""Flow de Prefect que sincroniza las fuentes con Airbyte y reconstruye los modelos de dbt."""
 
 import os
+import subprocess
 import time
+from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
@@ -10,6 +12,7 @@ from prefect.schedules import Cron
 
 load_dotenv()
 
+PROYECTO_DBT = Path(__file__).parent.parent / "clear_sky_py"
 AIRBYTE_URL = os.environ["AIRBYTE_URL"]
 CONNECTIONS = {
     "neows": os.environ["AIRBYTE_CONN_NEOWS"],
@@ -17,6 +20,7 @@ CONNECTIONS = {
 }
 SEGUNDOS_ENTRE_CONSULTAS = int(os.getenv("AIRBYTE_SEGUNDOS_ENTRE_CONSULTAS", "30"))
 SEGUNDOS_MAXIMOS_DE_ESPERA = int(os.getenv("AIRBYTE_SEGUNDOS_MAXIMOS_DE_ESPERA", "900"))
+SEGUNDOS_MAXIMOS_DE_DBT = int(os.getenv("DBT_SEGUNDOS_MAXIMOS", "600"))
 
 
 def obtener_token():
@@ -66,11 +70,9 @@ def disparar_sync(connection_id):
     return job_id
 
 
-@task(timeout_seconds=SEGUNDOS_MAXIMOS_DE_ESPERA)
+@task
 def esperar_sync(job_id):
     """Consulta un job de Airbyte hasta que termina.
-
-    Si se agota SEGUNDOS_MAXIMOS_DE_ESPERA, Prefect corta la task y la marca como fallida.
 
     Args:
         job_id (int): id del job a esperar.
@@ -78,8 +80,10 @@ def esperar_sync(job_id):
     Raises:
         httpx.HTTPStatusError: si Airbyte responde con error.
         RuntimeError: si el job termina en un estado distinto de succeeded.
+        TimeoutError: si el job no termina en SEGUNDOS_MAXIMOS_DE_ESPERA.
     """
     logger = get_run_logger()
+    inicio = time.monotonic()
     while True:
         respuesta = httpx.get(
             f"{AIRBYTE_URL}/jobs/{job_id}",
@@ -93,12 +97,37 @@ def esperar_sync(job_id):
             return
         if status not in ("pending", "running"):
             raise RuntimeError(f"El job {job_id} de Airbyte terminó en {status}")
+        if time.monotonic() - inicio > SEGUNDOS_MAXIMOS_DE_ESPERA:
+            raise TimeoutError(
+                f"El job {job_id} de Airbyte no terminó en {SEGUNDOS_MAXIMOS_DE_ESPERA} segundos"
+            )
         time.sleep(SEGUNDOS_ENTRE_CONSULTAS)
 
 
+@task
+def construir_dbt():
+    """Corre dbt build: construye todos los modelos y ejecuta los tests.
+
+    Raises:
+        RuntimeError: si falla algún modelo o test.
+        subprocess.TimeoutExpired: si dbt no termina en SEGUNDOS_MAXIMOS_DE_DBT.
+    """
+    resultado = subprocess.run(
+        ["dbt", "build"],
+        cwd=PROYECTO_DBT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        timeout=SEGUNDOS_MAXIMOS_DE_DBT,
+    )
+    get_run_logger().info(resultado.stdout)
+    if resultado.returncode != 0:
+        raise RuntimeError(f"dbt build terminó con código {resultado.returncode}")
+
+
 @flow
-def sincronizar_fuente(fuente):
-    """Sincroniza una fuente y espera a que termine.
+def actualizar_fuente(fuente):
+    """Actualiza una fuente: la sincroniza y, si el sync termina bien, corre dbt build.
 
     Args:
         fuente (str): clave de CONNECTIONS, "neows" u "open_meteo".
@@ -108,18 +137,21 @@ def sincronizar_fuente(fuente):
     """
     job_id = disparar_sync(CONNECTIONS[fuente])
     esperar_sync(job_id)
+    construir_dbt()
 
 
 if __name__ == "__main__":
+    # limit=1: a las 07:00 coinciden los dos horarios y dos dbt build a la vez chocarían.
     serve(
-        sincronizar_fuente.to_deployment(
+        actualizar_fuente.to_deployment(
             name="open-meteo-cada-hora",
             parameters={"fuente": "open_meteo"},
             schedule=Cron("0 * * * *", timezone="UTC"),
         ),
-        sincronizar_fuente.to_deployment(
+        actualizar_fuente.to_deployment(
             name="neows-diario",
             parameters={"fuente": "neows"},
             schedule=Cron("0 7 * * *", timezone="America/Asuncion"),
         ),
+        limit=1,
     )

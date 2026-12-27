@@ -357,13 +357,17 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "dbt" },
+    { name = "httpx" },
     { name = "prefect" },
+    { name = "python-dotenv" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "dbt", specifier = "~=2.0.20" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "prefect", specifier = ">=3.9.9" },
+    { name = "python-dotenv", specifier = ">=1.2.5" },
 ]
 
 [[package]]
