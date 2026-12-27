@@ -71,21 +71,22 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 - Python 3.14, fijado en `.python-version`.
 - [uv](https://docs.astral.sh/uv/), que instala dbt v2 (`dbt~=2.0.20` en `pyproject.toml`).
 - Una cuenta de MotherDuck con la base `clear_sky_py` y el schema `raw` cargado por Airbyte.
+- Para programar las sincronizaciones: Airbyte corriendo en local, con las dos connections creadas y una Application para usar su API.
 
 ## Puesta en marcha
 
-1. Clonar el repositorio y crear en la raíz un archivo `.env` con el token de MotherDuck. Git lo ignora, así que no se sube:
+1. Clonar el repositorio y crear el archivo `.env` a partir de [.env.example](.env.example). Git lo ignora, así que no se sube. Para dbt alcanza con completar `MOTHERDUCK_TOKEN`; las variables `AIRBYTE_*` son para Prefect:
 
    ```bash
    git clone https://github.com/jesusoviedo/clear-sky-analytics.git
    cd clear-sky-analytics
-   echo 'MOTHERDUCK_TOKEN=<tu token de MotherDuck>' > .env
+   cp .env.example .env   # después, completar los valores
    ```
 
 2. Instalar las dependencias y correr el pipeline de dbt:
 
    ```bash
-   uv sync                                         # instala Python 3.14 y dbt v2 según uv.lock
+   uv sync                                         # instala Python 3.14, dbt v2 y Prefect según uv.lock
    cd clear_sky_py
    uv run --env-file ../.env dbt debug             # verifica la conexión a MotherDuck
    uv run --env-file ../.env dbt deps              # instala dbt_expectations y su dependencia dbt_date
@@ -93,6 +94,31 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
    uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
    uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
    ```
+
+### Sincronizaciones programadas con Prefect
+
+[orchestration/airbyte.py](orchestration/airbyte.py) dispara cada sync por la API de Airbyte y espera a que termine. Si el sync falla o supera el tiempo máximo, la corrida queda como fallida en Prefect. El flow `sincronizar_fuente` recibe la fuente y tiene un deployment por frecuencia:
+
+| Deployment | Fuente | Horario |
+|---|---|---|
+| `open-meteo-cada-hora` | Open-Meteo | Cada hora (UTC) |
+| `neows-diario` | NASA NeoWs | Todos los días, 07:00 de Paraguay |
+
+Desde la raíz, con el `.env` completo y cada comando en su terminal:
+
+```bash
+uv run prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api  # una sola vez
+uv run prefect server start                                          # servidor y UI en http://127.0.0.1:4200
+uv run python orchestration/airbyte.py                               # atiende los dos horarios; Ctrl+C para detenerlo
+```
+
+Los horarios solo corren mientras los dos últimos procesos estén activos. Para no sincronizar dos veces, las connections de Airbyte tienen que estar en modo *Manual*, sin su propio cron.
+
+Para sincronizar una fuente en el momento, con esos procesos activos:
+
+```bash
+uv run prefect deployment run 'sincronizar-fuente/neows-diario'
+```
 
 ### Documentación con linaje de columnas
 
@@ -122,9 +148,12 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   ├── packages.yml           # dbt-expectations
 │   ├── package-lock.yml
 │   └── profiles.yml
+├── orchestration/
+│   └── airbyte.py             # flow de Prefect que sincroniza Airbyte, con sus horarios
 ├── docs/
 │   ├── img/                   # portada y capturas de dbt docs
 │   └── dbt_build.txt          # salida de dbt build (64 de 64)
+├── .env.example               # variables de entorno, sin secretos
 ├── pyproject.toml             # dependencias (uv)
 ├── uv.lock
 ├── .python-version
@@ -171,14 +200,14 @@ Como ejemplo de la documentación, `fct_acercamiento_asteroide`. dbt docs v2 la 
 
 ## Próximos pasos
 
-- Orquestar el pipeline con Prefect y construir los reportes en Metabase, como prevé el diseño de la tarea 4.
+- Sumar `dbt build` a la orquestación con Prefect, que hoy cubre los syncs de Airbyte, y construir los reportes en Metabase, como prevé el diseño de la tarea 4.
 - Mirar el clima de toda la noche y no solo la hora del acercamiento, agrupando por ciudad y `fecha_noche`. El Star Schema ya lo permite sin cambios.
 
 ## Créditos y fuentes de datos
 
 - **Pronóstico del tiempo:** [Open-Meteo.com](https://open-meteo.com/), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se usa la API gratuita, con fines no comerciales.
 - **Asteroides:** [NASA NeoWs](https://api.nasa.gov/) (Near Earth Object Web Service), de las NASA Open APIs.
-- **Herramientas:** [Airbyte](https://airbyte.com/), [MotherDuck](https://motherduck.com/), [dbt](https://www.getdbt.com/) y el paquete [dbt-expectations](https://hub.getdbt.com/metaplane/dbt_expectations/latest/).
+- **Herramientas:** [Airbyte](https://airbyte.com/), [MotherDuck](https://motherduck.com/), [Prefect](https://www.prefect.io/), [dbt](https://www.getdbt.com/) y el paquete [dbt-expectations](https://hub.getdbt.com/metaplane/dbt_expectations/latest/).
 - **Portada:** ilustración original del repositorio ([docs/img/portada.svg](docs/img/portada.svg)).
 
 ## Autor
