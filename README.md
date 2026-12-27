@@ -14,7 +14,7 @@ Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA Neo
 
 ```text
                   ┌─── Prefect (horarios) ───┐
-Open-Meteo ─┐     ▼                          ▼   ┌─ staging ─ intermediate ─ marts (Star Schema)
+Open-Meteo ─┐     ▼                          ▼   ┌─ staging ─ intermediate ─ marts (Star Schema) ─ Metabase
             ├─ Airbyte ─ MotherDuck (raw) ─ dbt ─┤
 NASA NeoWs ─┘                                    └─ tests y documentación
 ```
@@ -81,7 +81,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | T7.1 | Airbyte: connections a MotherDuck funcionando. El enunciado pide MySQL como fuente; con el visto bueno del profesor, se usan las dos APIs de la tarea 3, Open-Meteo y NASA NeoWs. [README de airbyte](airbyte/README.md), [open_meteo.yaml](airbyte/connectors/open_meteo.yaml), [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml), [t7_airbyte_connections_manual.png](docs/img/t7_airbyte_connections_manual.png) |
 | T7.2 | dbt: modelos en `main_staging` y `main_marts` ejecutándose. Acá son los schemas `staging` y `marts`, por la macro [generate_schema_name.sql](clear_sky_py/macros/generate_schema_name.sql); se mantuvieron así porque vienen del diseño de las tareas 4 a 6. [clear_sky_py/](clear_sky_py/README.md), [t7_prefect_logs_dbt.png](docs/img/t7_prefect_logs_dbt.png), [dbt_build.txt](docs/dbt_build.txt), [t7_motherduck_schemas.png](docs/img/t7_motherduck_schemas.png) (ver «Capturas») |
 | T7.3 | Prefect: pipeline completo, con el `.env` configurado. [pipeline.py](orchestration/pipeline.py), [.env.example](.env.example), [README de orchestration](orchestration/README.md), [t7_env.png](docs/img/t7_env.png) |
-| T7.4 | Metabase: dashboard con al menos 5 visualizaciones y 2 filtros. **Pendiente** |
+| T7.4 | [Metabase](metabase/README.md): dashboard con al menos 5 visualizaciones y 2 filtros. **Pendiente** |
 | T7.5 | Capturas de Prefect con una ejecución exitosa: [t7_prefect_flow_run.png](docs/img/t7_prefect_flow_run.png), [t7_prefect_deployments.png](docs/img/t7_prefect_deployments.png), [t7_prefect_serve.png](docs/img/t7_prefect_serve.png). **Pendiente:** la captura del dashboard |
 </details>
 
@@ -156,6 +156,9 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   └── profiles.yml
 ├── orchestration/             # orquestación con Prefect, con su README
 │   └── pipeline.py            # flow de Prefect: sync de Airbyte, dbt build y sus horarios
+├── metabase/                  # Metabase con Docker, con su README
+│   ├── docker-compose.yml     # servicio con el driver de DuckDB
+│   └── queries/               # SQL de cada visualización del dashboard
 ├── docs/
 │   ├── img/                   # portada y capturas de dbt docs, Airbyte, Prefect y MotherDuck
 │   └── dbt_build.txt          # salida de dbt build (64 de 64)

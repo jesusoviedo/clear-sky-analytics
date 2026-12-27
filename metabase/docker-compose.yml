@@ -1,0 +1,16 @@
+services:
+  metabase:
+    # Metabase con el driver de DuckDB incluido, que la imagen oficial no trae
+    image: ghcr.io/motherduckdb/metabase-duckdb:0.65.10-duckdb2.0.1.0
+    container_name: metabase_duckdb
+    ports:
+      - "3000:3000"
+    environment:
+      # Por defecto esta imagen guarda sus datos fuera del volumen y se pierden al recrear el contenedor
+      MB_DB_FILE: /home/metabase/data/metabase.db
+    volumes:
+      - metabase-data:/home/metabase/data
+    restart: unless-stopped
+
+volumes:
+  metabase-data:
