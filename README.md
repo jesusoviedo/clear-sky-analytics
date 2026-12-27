@@ -2,7 +2,7 @@
 
 ![Cielo nocturno sobre una ciudad, con un asteroide cruzando entre nubes dispersas](docs/img/portada.svg)
 
-Pipeline de datos que cruza el pronóstico del tiempo con los acercamientos de asteroides a la Tierra, para saber desde qué ciudad de Paraguay vale la pena mirar el cielo. Este repositorio acompaña al curso Introducción a la Integración de Datos de la Maestría en Inteligencia Artificial y Análisis de Datos (Facultad Politécnica, Universidad Nacional de Asunción).
+Pipeline de datos que cruza el pronóstico del tiempo con los acercamientos de asteroides a la Tierra, para saber desde qué ciudad de Paraguay vale la pena mirar el cielo. Este repositorio acompaña las tareas 5, 6 y 7 del curso Introducción a la Integración de Datos de la Maestría en Inteligencia Artificial y Análisis de Datos (Facultad Politécnica, Universidad Nacional de Asunción).
 
 ## El caso de uso
 
@@ -28,11 +28,13 @@ NASA NeoWs ─┘                                    └─ tests y documentaci�
 
 Los datos crudos llegan a **MotherDuck**, a la base `clear_sky_py`, en el schema `raw`, con un prefijo por fuente (`om_`, `neo_`). A partir de ahí trabaja **dbt**, que escribe en sus propios schemas sin tocar los datos crudos. En **staging** desanida las listas que traen las APIs, castea los números que NeoWs manda como texto y renombra todo a español. En **intermediate** prepara dos piezas que el modelo necesita: las versiones de cada asteroide a medida que NASA corrige sus datos, y una serie continua de horas que cubre las dos fuentes. En **marts** arma un Star Schema (Kimball), con un hecho para el pronóstico, otro para los acercamientos y la dimensión de fechas que los une. Como se guardan todas las extracciones, la deduplicación (quedarse con la última por clave natural) se hace en las consultas.
 
+Los schemas `staging` y `marts` equivalen a `main_staging` y `main_marts`, los nombres que dbt usaría por defecto y los que pide la tarea 7: la macro [generate_schema_name](clear_sky_py/macros/generate_schema_name.sql) les quita el prefijo `main_`.
+
 ## Recorrido por el repositorio
 
-Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada punto de las tareas 5 y 6. Si preferís el checklist, está al final, plegado. Las tareas 3 (carga con Airbyte) y 4 (diseño del modelo) se entregaron como documentos aparte, que no están en el repositorio; donde se las menciona, el texto explica lo necesario.
+Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada punto de las tareas 5, 6 y 7. Si preferís los checklists, están al final, plegados: uno para las tareas 5 y 6 y otro para la 7. Las tareas 3 (carga con Airbyte) y 4 (diseño del modelo) se entregaron como documentos aparte, que no están en el repositorio; donde se las menciona, el texto explica lo necesario.
 
-**Extracción y carga: de las APIs a MotherDuck.** Los dos conectores de Airbyte están exportados como YAML: [open_meteo.yaml](airbyte/connectors/open_meteo.yaml) hace un pedido por ciudad y [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml) trae un registro por asteroide y quita los campos donde NASA repite la API key. Vienen de la tarea 3 y son el punto de partida de las tareas 5 y 6. El [README de airbyte](airbyte/README.md) explica cómo instalar Airbyte, importar los conectores y crear el destino y las connections.
+**Extracción y carga: de las APIs a MotherDuck.** Los dos conectores de Airbyte están exportados como YAML: [open_meteo.yaml](airbyte/connectors/open_meteo.yaml) hace un pedido por ciudad y [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml) trae un registro por asteroide y quita los campos donde NASA repite la API key. Vienen de la tarea 3 y son el punto de partida de las tareas 5, 6 y 7 (T7.1). El [README de airbyte](airbyte/README.md) explica cómo instalar Airbyte, importar los conectores y crear el destino y las connections.
 
 **dbt y sus fuentes.** El proyecto dbt vive en [clear_sky_py/](clear_sky_py/README.md) y corre con dbt v2. [dbt_project.yml](clear_sky_py/dbt_project.yml) define un schema y una materialización por capa, y [profiles.yml](clear_sky_py/profiles.yml) lo conecta a MotherDuck (T5.1). Las dos tablas crudas están declaradas en [_sources.yml](clear_sky_py/models/staging/_sources.yml), con sus tipos, descripciones, tests y freshness (T5.5).
 
@@ -47,7 +49,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 - **dbt-expectations (T6.1 y T6.3):** el paquete se instala con [packages.yml](clear_sky_py/packages.yml), y sus cuatro tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml) controlan rangos, tipos y que haya exactamente dos ciudades.
 - **Singulares (T6.4):** ocho, en [clear_sky_py/tests/](clear_sky_py/tests/). Protegen lo que más importa: que la API key de NASA no quede guardada, que el SCD 2 no tenga versiones solapadas, que `dim_fecha` reproduzca los ejemplos del diseño y que ningún join pierda filas.
 
-**Orquestación: que todo corra solo.** El flow de [pipeline.py](orchestration/pipeline.py) sincroniza una fuente con Airbyte, espera a que termine y corre `dbt build`, con un horario para cada fuente. No es parte de las tareas 5 y 6: es el paso siguiente que prevé el diseño de la tarea 4. El detalle está en el [README de orchestration](orchestration/README.md).
+**Orquestación: que todo corra solo.** El flow de [pipeline.py](orchestration/pipeline.py) sincroniza una fuente con Airbyte, espera a que termine y corre `dbt build`, con un horario para cada fuente. Es la tarea 7 (T7.2 y T7.3), el paso que ya preveía el diseño de la tarea 4. El detalle está en el [README de orchestration](orchestration/README.md).
 
 **Documentación: el mapa del pipeline.** Los nueve modelos y todas sus columnas están descritos en los `.yml` (T6.5). dbt docs dibuja con eso el DAG y el linaje de columnas. Las capturas están más abajo (T5.6 y T6.6).
 
@@ -69,6 +71,18 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | T6.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
 | T6.6 | [t6_6_fct_acercamiento_general.png](docs/img/t6_6_fct_acercamiento_general.png), [t6_6_fct_acercamiento_columnas.png](docs/img/t6_6_fct_acercamiento_columnas.png) (ver «Capturas») |
 | T6: todos los tests pasan | [docs/dbt_build.txt](docs/dbt_build.txt): 64 de 64 nodos con éxito |
+</details>
+
+<details>
+<summary>Checklist de consignas de la tarea 7 (T7.1–T7.5)</summary>
+
+| Consigna | Archivo |
+|---|---|
+| T7.1 | Airbyte: connections a MotherDuck funcionando. El enunciado pide MySQL como fuente; con el visto bueno del profesor, se usan las dos APIs de la tarea 3, Open-Meteo y NASA NeoWs. [README de airbyte](airbyte/README.md), [open_meteo.yaml](airbyte/connectors/open_meteo.yaml), [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml), [t7_airbyte_connections_manual.png](docs/img/t7_airbyte_connections_manual.png) |
+| T7.2 | dbt: modelos en `main_staging` y `main_marts` ejecutándose. Acá son los schemas `staging` y `marts`, por la macro [generate_schema_name.sql](clear_sky_py/macros/generate_schema_name.sql); se mantuvieron así porque vienen del diseño de las tareas 4 a 6. [clear_sky_py/](clear_sky_py/README.md), [t7_prefect_logs_dbt.png](docs/img/t7_prefect_logs_dbt.png), [dbt_build.txt](docs/dbt_build.txt). **Pendiente:** la captura de los schemas en MotherDuck (`docs/img/t7_motherduck_schemas.png`) |
+| T7.3 | Prefect: pipeline completo, con el `.env` configurado. [pipeline.py](orchestration/pipeline.py), [.env.example](.env.example), [README de orchestration](orchestration/README.md), [t7_env.png](docs/img/t7_env.png) |
+| T7.4 | Metabase: dashboard con al menos 5 visualizaciones y 2 filtros. **Pendiente** |
+| T7.5 | Capturas de Prefect con una ejecución exitosa: [t7_prefect_flow_run.png](docs/img/t7_prefect_flow_run.png), [t7_prefect_deployments.png](docs/img/t7_prefect_deployments.png), [t7_prefect_serve.png](docs/img/t7_prefect_serve.png). **Pendiente:** la captura del dashboard |
 </details>
 
 ## Requisitos
@@ -192,7 +206,7 @@ Como ejemplo de la documentación, `fct_acercamiento_asteroide`. dbt docs v2 la 
 
 ## Próximos pasos
 
-- Construir los reportes en Metabase, como prevé el diseño de la tarea 4.
+- Construir el dashboard en Metabase (T7.4), como prevé el diseño de la tarea 4.
 - Mirar el clima de toda la noche y no solo la hora del acercamiento, agrupando por ciudad y `fecha_noche`. El Star Schema ya lo permite sin cambios.
 
 ## Créditos y fuentes de datos
