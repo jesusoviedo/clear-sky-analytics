@@ -1,6 +1,6 @@
 # Extracción y carga con Airbyte
 
-Acá empieza el dato: Airbyte lee Open-Meteo y NASA NeoWs y guarda las respuestas en MotherDuck, sin transformarlas. Todo se configura en su interfaz, así que esta carpeta solo tiene documentación. Qué trae cada fuente y qué pasa después está en el [README principal](../README.md#cómo-viaja-el-dato).
+Acá empieza el dato: Airbyte lee Open-Meteo y NASA NeoWs y guarda las respuestas en MotherDuck, sin transformarlas. Se configura en su interfaz; esta carpeta tiene los dos conectores en YAML y la guía para dejarlo andando. Qué trae cada fuente y qué pasa después está en el [README principal](../README.md#cómo-viaja-el-dato).
 
 ## Instalar con abctl
 
@@ -19,31 +19,29 @@ La interfaz queda en http://localhost:8000.
 
 ## Fuentes
 
-Son dos conectores propios, hechos en el **Connector Builder**. Para recrearlos, en *Builder* se crea un conector por fuente con esta configuración:
+Son dos conectores propios, hechos en el **Connector Builder** y exportados como YAML. Cada archivo define el endpoint, los parámetros, el esquema y las transformaciones, sin valores de configuración:
 
-| | API-Open-Meteo | API-NASA (NeoWs) |
+| Conector | Archivo | Qué hace |
 |---|---|---|
-| Stream | `obtener_prediccion` | `obtener_lista_asteroide` |
-| Endpoint | `https://api.open-meteo.com/v1/forecast` | `https://api.nasa.gov/neo/rest/v1/feed` |
-| Autenticación | Ninguna | API key como query param `api_key` |
-| Parámetros | `hourly`, y `latitude` y `longitude` de cada ciudad | `start_date` = hoy en UTC y `end_date` = hoy + 7 días |
-| Record selector | Vacío: un registro por ciudad | `near_earth_objects`, `*`, `*`: un registro por asteroide |
-| Partition router | *List Partition Router* sobre el input `cities` | No |
-| Transformaciones | *Add Fields*: `city` | *Remove Fields*: `links` y `sentry_data` |
+| API-Open-Meteo | [open_meteo.yaml](connectors/open_meteo.yaml) | Hace un pedido por ciudad y le agrega a cada respuesta el campo `city`, que la identifica |
+| API-NASA | [nasa_neows.yaml](connectors/nasa_neows.yaml) | Pide los acercamientos de hoy (UTC) y los 7 días siguientes, y separa un registro por asteroide |
 
-El *Remove Fields* de NeoWs es importante: la API repite la key dentro de esos dos campos y, si no se quitan, queda guardada en MotherDuck.
+El conector de NASA también quita los campos `links` y `sentry_data`. Es importante conservarlo: la API repite la key dentro de esos campos y, si no se quitan, queda guardada en MotherDuck.
 
-Después de publicar cada conector, se crea su fuente en *Sources* con estos valores:
+Para usarlos, con cada archivo:
 
-- **API-Open-Meteo:** `hourly` = `temperature_2m,precipitation,cloud_cover`, y en `cities` un objeto por ciudad:
+1. En *Builder*, crear un conector con **Import a YAML** y elegir el archivo.
+2. Cargar los valores de prueba y probar el stream, para confirmar que responde.
+3. Publicarlo con **Publish**, con el nombre de la tabla.
+4. En *Sources*, crear la fuente con el conector publicado y completar su configuración:
 
-  | `city` | `latitude` | `longitude` |
-  |---|---|---|
-  | `Asuncion` | -25.2865 | -57.647 |
-  | `Encarnacion` | -27.3306 | -55.8667 |
+| Conector | Campo | Qué lleva |
+|---|---|---|
+| API-Open-Meteo | `hourly` | Variables del pronóstico, separadas por coma. El conector ya propone las que usa dbt |
+| API-Open-Meteo | `cities` | Lista de ciudades, cada una con `city`, `latitude` y `longitude`. Los tests de dbt esperan `Asuncion` y `Encarnacion`, sin tilde |
+| API-NASA | `api_key` | La API key de NASA, que se pide gratis en [api.nasa.gov](https://api.nasa.gov/). Se escribe solo en la interfaz de Airbyte |
 
-  Los nombres van sin tilde, porque los tests de dbt esperan esos valores.
-- **API-NASA:** la API key, que se pide gratis en [api.nasa.gov](https://api.nasa.gov/) y se escribe solo en la interfaz de Airbyte.
+Todos los campos son obligatorios.
 
 ## Destino
 
@@ -84,8 +82,7 @@ Prefect usa la API de Airbyte con las credenciales de una *Application*, que est
 | El test del destino da `no database/share named clear_sky_py found` | La base no existe en MotherDuck | Crearla con `CREATE DATABASE clear_sky_py;` y repetir el test |
 | Al crear la connection de Open-Meteo aparece `No catalog found in source discovery output` | La fuente no tiene cargado el campo `cities` | Editar la fuente, cargar las ciudades y volver a probar |
 | En el Builder, las ciudades de prueba se parten en una etiqueta por cada coma | El formulario del tipo *Array* solo maneja textos | Cargar los valores de prueba desde el modo YAML |
-| NeoWs llega como un solo registro con todos los asteroides | Los asteroides vienen agrupados bajo claves que son fechas | Usar los comodines del record selector: `near_earth_objects`, `*`, `*` |
-| Falla el test `assert_raw_neo_sin_api_key` de dbt | La API key de NASA quedó dentro de los registros | Revisar el *Remove Fields* de `links` y `sentry_data`, y cambiar la key |
+| Falla el test `assert_raw_neo_sin_api_key` de dbt | La API key de NASA quedó dentro de los registros | Revisar que el conector siga quitando `links` y `sentry_data` (*Remove Fields*), y cambiar la key |
 | El sync termina en `succeeded` con 0 filas | La connection no tiene el stream seleccionado | En la pestaña *Schema*, actualizar el esquema y seleccionarlo |
 | Al guardar cambios en el esquema, Airbyte ofrece limpiar los datos | Necesita recargar la tabla para aplicar el cambio | No aceptarlo sin un respaldo: con Append se pierde la historia de extracciones, y las APIs no la devuelven |
 | `Failed to download extension "motherduck"` | Falla de red del conector de destino | Volver a correr el sync |

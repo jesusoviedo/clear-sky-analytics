@@ -124,7 +124,8 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 
 ```text
 .
-├── airbyte/                   # configuración de Airbyte: fuentes, destino y connections
+├── airbyte/                   # guía para configurar Airbyte
+│   └── connectors/            # conectores de Open-Meteo y NASA NeoWs en YAML
 ├── clear_sky_py/              # proyecto dbt
 │   ├── models/
 │   │   ├── staging/           # fuentes raw (_sources.yml) y modelos stg_

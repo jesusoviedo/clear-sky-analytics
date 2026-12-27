@@ -1,0 +1,192 @@
+version: 7.28.2
+
+type: DeclarativeSource
+
+check:
+  type: CheckStream
+  stream_names:
+    - obtener_prediccion
+
+streams:
+  - type: DeclarativeStream
+    name: obtener_prediccion
+    retriever:
+      type: SimpleRetriever
+      decoder:
+        type: JsonDecoder
+      requester:
+        type: HttpRequester
+        url: https://api.open-meteo.com/v1/forecast
+        http_method: GET
+        request_parameters:
+          hourly: "{{ config['hourly'] }}"
+          latitude: "{{ stream_partition.item_actual.latitude }}"
+          longitude: "{{ stream_partition.item_actual.longitude }}"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+      partition_router:
+        type: ListPartitionRouter
+        values: "{{ config['cities'] }}"
+        cursor_field: item_actual
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        properties:
+          city:
+            type:
+              - string
+              - "null"
+          hourly:
+            type:
+              - object
+              - "null"
+            properties:
+              time:
+                type:
+                  - array
+                  - "null"
+                items:
+                  type:
+                    - string
+                    - "null"
+              cloud_cover:
+                type:
+                  - array
+                  - "null"
+                items:
+                  type:
+                    - number
+                    - "null"
+              precipitation:
+                type:
+                  - array
+                  - "null"
+                items:
+                  type:
+                    - number
+                    - "null"
+              temperature_2m:
+                type:
+                  - array
+                  - "null"
+                items:
+                  type:
+                    - number
+                    - "null"
+          latitude:
+            type:
+              - number
+              - "null"
+          timezone:
+            type:
+              - string
+              - "null"
+          elevation:
+            type:
+              - number
+              - "null"
+          longitude:
+            type:
+              - number
+              - "null"
+          hourly_units:
+            type:
+              - object
+              - "null"
+            properties:
+              time:
+                type:
+                  - string
+                  - "null"
+              cloud_cover:
+                type:
+                  - string
+                  - "null"
+              precipitation:
+                type:
+                  - string
+                  - "null"
+              temperature_2m:
+                type:
+                  - string
+                  - "null"
+          generationtime_ms:
+            type:
+              - number
+              - "null"
+          utc_offset_seconds:
+            type:
+              - number
+              - "null"
+          timezone_abbreviation:
+            type:
+              - string
+              - "null"
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - city
+            value: "{{ stream_partition.item_actual.city }}"
+            value_type: string
+
+spec:
+  type: Spec
+  connection_specification:
+    type: object
+    $schema: http://json-schema.org/draft-07/schema#
+    required:
+      - hourly
+      - cities
+    properties:
+      cities:
+        type: array
+        items:
+          type: object
+          required:
+            - city
+            - latitude
+            - longitude
+          properties:
+            city:
+              type: string
+              order: 0
+              title: City
+            latitude:
+              type: number
+              order: 1
+              title: Latitude
+            longitude:
+              type: number
+              order: 2
+              title: Longitude
+        order: 1
+        title: Cities
+      hourly:
+        type: string
+        order: 0
+        title: Hourly
+        default: temperature_2m,precipitation,cloud_cover
+    additionalProperties: true
+
+metadata:
+  testedStreams:
+    stream_0:
+      streamHash: ad11f9fa446b445a056b0f48d54e74059e0bc977
+    obtener_prediccion:
+      isStale: false
+      hasRecords: true
+      streamHash: 8f4f554e9d4447cf2fd3da1a03d154cd529632a5
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+  autoImportSchema:
+    obtener_prediccion: true
