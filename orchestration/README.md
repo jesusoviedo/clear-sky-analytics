@@ -37,7 +37,17 @@ Las variables se leen del `.env` de la raíz, que se crea a partir de [.env.exam
 
 Los tiempos van en segundos enteros.
 
-En Airbyte, las dos connections tienen que estar en modo *Manual*, sin su propio cron. Si no, cada fuente se sincroniza dos veces.
+Así se ve el `.env` completo, con los secretos y los ids tapados:
+
+![Archivo .env con todas las variables y los valores sensibles tapados](../docs/img/t7_env.png)
+
+El client ID y el client secret salen de la página *Applications* de Airbyte, dentro de la cuenta del usuario:
+
+![Página Applications de Airbyte, con el client ID tapado y el secret oculto](../docs/img/t7_airbyte_application.png)
+
+En Airbyte, las dos connections tienen que estar en modo *Manual*, sin su propio cron. Si no, cada fuente se sincroniza dos veces. Así se ven NASA NeoWs y Open-Meteo; las otras dos connections no son de este proyecto:
+
+![Connections de Airbyte, con NASA NeoWs y Open-Meteo en Manual](../docs/img/t7_airbyte_connections_manual.png)
 
 ## Ejecución
 
@@ -51,11 +61,29 @@ uv run python orchestration/pipeline.py                              # atiende l
 
 El último comando no termina solo: el script llama a `serve()`, que tiene que quedar corriendo en una terminal para atender los horarios. Si se cierra esa terminal, se detiene el servidor de Prefect o se apaga el equipo, no se ejecuta ninguna corrida.
 
+En la primera terminal queda el servidor. En la segunda, el script confirma que atiende los dos deployments y va mostrando los logs de cada corrida:
+
+![Dos terminales: el servidor de Prefect y pipeline.py atendiendo los dos deployments](../docs/img/t7_prefect_serve.png)
+
+Con el script activo, los dos deployments aparecen en la UI como `Ready`, cada uno con su horario:
+
+![Deployments neows-diario y open-meteo-cada-hora activos en Prefect](../docs/img/t7_prefect_deployments.png)
+
 Para actualizar una fuente en el momento, con esos procesos activos:
 
 ```bash
 uv run prefect deployment run 'actualizar-fuente/neows-diario'
 ```
+
+## Una corrida completa
+
+La corrida de Open-Meteo del 27 de diciembre de 2026 a las 14:00, lanzada por su horario, terminó en `Completed` en 1 minuto y 20 segundos. El gráfico muestra las tres tasks en orden: `construir_dbt` empieza recién cuando termina `esperar_sync`.
+
+![Corrida completa del flow actualizar-fuente, con sus tres tasks](../docs/img/t7_prefect_flow_run.png)
+
+Los logs de esa misma corrida terminan con el resumen de `dbt build`: 9 modelos y 55 tests, 64 de 64 con éxito.
+
+![Final de los logs de la corrida, con el resumen de dbt build y el estado Completed](../docs/img/t7_prefect_logs_dbt.png)
 
 ## Si algo falla
 

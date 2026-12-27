@@ -1,6 +1,6 @@
 # Documentación
 
-Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/` y se muestran en el [README principal](../README.md). [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
+Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/`: las de dbt se muestran en el [README principal](../README.md) y las de la orquestación (prefijo `t7_`), en el [README de orchestration](../orchestration/README.md). [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
 
 | Imagen | Qué muestra |
 |---|---|
@@ -9,3 +9,10 @@ Esta carpeta reúne el material visual del repositorio y la evidencia de las cor
 | [t5_6_dag_open_meteo.png](img/t5_6_dag_open_meteo.png) | El DAG de dbt docs para Open-Meteo, de la tabla raw a los marts (tarea 5, punto 6). |
 | [t6_6_fct_acercamiento_general.png](img/t6_6_fct_acercamiento_general.png) | La documentación de `fct_acercamiento_asteroide`: descripción, linaje y tests (tarea 6, punto 6). |
 | [t6_6_fct_acercamiento_columnas.png](img/t6_6_fct_acercamiento_columnas.png) | Las columnas documentadas de `fct_acercamiento_asteroide`, con su tipo (tarea 6, punto 6). |
+| [t7_airbyte_application.png](img/t7_airbyte_application.png) | La página Applications de Airbyte, de donde salen las credenciales de la API. |
+| [t7_airbyte_connections_manual.png](img/t7_airbyte_connections_manual.png) | Las connections de NASA NeoWs y Open-Meteo en modo Manual: los horarios los maneja Prefect. |
+| [t7_env.png](img/t7_env.png) | El `.env` con todas las variables del pipeline y los valores sensibles tapados. |
+| [t7_prefect_deployments.png](img/t7_prefect_deployments.png) | Los dos deployments de Prefect activos, con sus horarios. |
+| [t7_prefect_flow_run.png](img/t7_prefect_flow_run.png) | Una corrida completa: sync, espera y `dbt build`. |
+| [t7_prefect_logs_dbt.png](img/t7_prefect_logs_dbt.png) | El final de los logs de esa corrida: `dbt build` con 64 de 64 nodos con éxito. |
+| [t7_prefect_serve.png](img/t7_prefect_serve.png) | Las dos terminales: el servidor de Prefect y `pipeline.py` atendiendo los deployments. |

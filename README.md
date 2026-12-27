@@ -139,7 +139,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 ├── orchestration/             # orquestación con Prefect, con su README
 │   └── pipeline.py            # flow de Prefect: sync de Airbyte, dbt build y sus horarios
 ├── docs/
-│   ├── img/                   # portada y capturas de dbt docs
+│   ├── img/                   # portada y capturas de dbt docs, Airbyte y Prefect
 │   └── dbt_build.txt          # salida de dbt build (64 de 64)
 ├── .env.example               # variables de entorno, sin secretos
 ├── pyproject.toml             # dependencias (uv)
