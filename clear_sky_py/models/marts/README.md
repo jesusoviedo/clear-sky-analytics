@@ -2,7 +2,7 @@
 
 Acá se responde la pregunta del caso de uso. Hay dos procesos de negocio, el pronóstico del tiempo y el acercamiento de asteroides, así que el Star Schema (Kimball) tiene dos tablas de hechos. Las une `dim_fecha`, una dimensión conformada: los dos hechos apuntan a la misma fila cuando ocurren en la misma hora UTC, y eso permite cruzarlos (drill-across).
 
-Para saber qué acercamientos se pueden observar, una consulta toma la última versión de cada acercamiento y de cada pronóstico, los cruza por `id_fecha` y se queda con las horas que están en la ventana de observación y tienen el cielo despejado (la consulta 1 de la tarea 4).
+Para saber qué acercamientos se pueden observar, una consulta toma la última versión de cada acercamiento y de cada pronóstico, los cruza por `id_fecha` y se queda con las horas que están en la ventana de observación y tienen el cielo despejado. Es lo que hace [acercamientos_observables.sql](../../analyses/acercamientos_observables.sql).
 
 Los modelos se materializan como tablas en el schema `marts`; la documentación y los tests están en [_marts.yml](_marts.yml).
 
@@ -28,11 +28,11 @@ Los modelos se materializan como tablas en el schema `marts`; la documentación 
 
 [_marts.yml](_marts.yml) tiene los tests genéricos (`unique` y `not_null` en las PK, `accepted_values` en `dim_ciudad.ciudad` y `relationships` en las FK) y los de dbt-expectations: 2 ciudades en `dim_ciudad`, `hora_utc` entre 0 y 23, `id_fecha` de tipo bigint y `nubosidad_pct` entre 0 y 100.
 
-Estos tests singulares (en `clear_sky_py/tests/`) protegen las reglas de la tarea 4:
+Estos tests singulares (en `clear_sky_py/tests/`) protegen las reglas de negocio:
 
 | Test | Qué protege |
 |---|---|
-| [assert_dim_fecha_tabla_3](../../tests/assert_dim_fecha_tabla_3.sql) | `dim_fecha` reproduce las cinco filas de la tabla 3 de la tarea 4: la ventana de observación (las 05:00 entra y las 06:00 no) y la madrugada asignada a la noche anterior. |
+| [assert_dim_fecha_tabla_3](../../tests/assert_dim_fecha_tabla_3.sql) | `dim_fecha` reproduce cinco horas de ejemplo definidas en el diseño del modelo (tarea 4): la ventana de observación (las 05:00 entra y las 06:00 no) y la madrugada asignada a la noche anterior. |
 | [assert_dim_fecha_sin_huecos](../../tests/assert_dim_fecha_sin_huecos.sql) | `dim_fecha` es una serie continua de horas, así que cubre los acercamientos del día 8 y los períodos sin syncs. |
 | [assert_dim_asteroide_scd2_valido](../../tests/assert_dim_asteroide_scd2_valido.sql) | El SCD 2: una sola versión actual por asteroide, coherente con `vigente_hasta` = 9999-12-31, y versiones sin solapamientos ni huecos. |
 | [assert_fct_acercamiento_sin_perdidas](../../tests/assert_fct_acercamiento_sin_perdidas.sql) | El join con la versión vigente en `fecha_extraccion` no pierde ni duplica acercamientos. |

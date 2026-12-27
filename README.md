@@ -8,7 +8,7 @@ Pipeline de datos que cruza el pronóstico del tiempo con los acercamientos de a
 
 La pregunta es simple: **¿va a estar despejado en una ciudad de Paraguay cuando pase un asteroide cerca de la Tierra?**
 
-Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA NeoWs** dice qué asteroides se acercan a la Tierra, cuándo es el máximo acercamiento y a qué distancia, velocidad y tamaño, y si son potencialmente peligrosos. **Open-Meteo** da el pronóstico hora por hora de temperatura, precipitación y nubosidad para Asunción y Encarnación. Ninguna sola alcanza: un acercamiento a mediodía o con el cielo cubierto no sirve para observar. El pipeline las deja unidas por la hora UTC y marca qué horas son de noche (entre las 20 y las 5, hora local) y cuáles tienen el cielo despejado (nubosidad de hasta el 25 %). Con eso, una consulta sobre los marts filtra los acercamientos que se pueden observar.
+Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA NeoWs** dice qué asteroides se acercan a la Tierra, cuándo es el máximo acercamiento y a qué distancia, velocidad y tamaño, y si son potencialmente peligrosos. **Open-Meteo** da el pronóstico hora por hora de temperatura, precipitación y nubosidad para Asunción y Encarnación. Ninguna sola alcanza: un acercamiento a mediodía o con el cielo cubierto no sirve para observar. El pipeline las deja unidas por la hora UTC y marca qué horas son de noche (entre las 20 y las 5, hora local) y cuáles tienen el cielo despejado (nubosidad de hasta el 25 %). Con eso, [una consulta sobre los marts](clear_sky_py/analyses/acercamientos_observables.sql) filtra los acercamientos que se pueden observar.
 
 ## Cómo viaja el dato
 
@@ -30,7 +30,7 @@ Los datos crudos llegan a **MotherDuck**, a la base `clear_sky_py`, en el schema
 
 ## Recorrido por el repositorio
 
-Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada punto de las tareas 5 y 6. Si preferís el checklist, está al final, plegado.
+Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada punto de las tareas 5 y 6. Si preferís el checklist, está al final, plegado. Las tareas 3 (carga con Airbyte) y 4 (diseño del modelo) se entregaron como documentos aparte, que no están en el repositorio; donde se las menciona, el texto explica lo necesario.
 
 **Extracción y carga: de las APIs a MotherDuck.** Los dos conectores de Airbyte están exportados como YAML: [open_meteo.yaml](airbyte/connectors/open_meteo.yaml) hace un pedido por ciudad y [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml) trae un registro por asteroide y quita los campos donde NASA repite la API key. Vienen de la tarea 3 y son el punto de partida de las tareas 5 y 6. El [README de airbyte](airbyte/README.md) explica cómo instalar Airbyte, importar los conectores y crear el destino y las connections.
 
@@ -40,7 +40,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 
 **Intermediate: preparar el modelo.** [int_asteroide_versiones](clear_sky_py/models/intermediate/int_asteroide_versiones.sql) abre una versión nueva de un asteroide cada vez que NASA cambia alguno de sus atributos: nombre, URL, diámetro, magnitud o marcas de peligro y Sentry (SCD tipo 2). [int_horas_utc](clear_sky_py/models/intermediate/int_horas_utc.sql) genera una hora por fila, sin huecos, para que ningún acercamiento quede sin su fecha (T5.3). El [README de intermediate](clear_sky_py/models/intermediate/README.md) explica por qué hacen falta.
 
-**Marts: la estrella que responde la pregunta.** Tres dimensiones, [dim_fecha](clear_sky_py/models/marts/dim_fecha.sql), [dim_ciudad](clear_sky_py/models/marts/dim_ciudad.sql) y [dim_asteroide](clear_sky_py/models/marts/dim_asteroide.sql), y dos hechos, [fct_pronostico_por_ciudad](clear_sky_py/models/marts/fct_pronostico_por_ciudad.sql) y [fct_acercamiento_asteroide](clear_sky_py/models/marts/fct_acercamiento_asteroide.sql) (T5.4). Las reglas de negocio viven en un solo lugar: si es de noche está en `dim_fecha`, si el cielo está despejado está en el hecho del pronóstico, y el formato de la clave de fecha está en la macro [id_fecha](clear_sky_py/macros/id_fecha.sql). El [README de marts](clear_sky_py/models/marts/README.md) cuenta el diseño y sus limitaciones.
+**Marts: la estrella que responde la pregunta.** Tres dimensiones, [dim_fecha](clear_sky_py/models/marts/dim_fecha.sql), [dim_ciudad](clear_sky_py/models/marts/dim_ciudad.sql) y [dim_asteroide](clear_sky_py/models/marts/dim_asteroide.sql), y dos hechos, [fct_pronostico_por_ciudad](clear_sky_py/models/marts/fct_pronostico_por_ciudad.sql) y [fct_acercamiento_asteroide](clear_sky_py/models/marts/fct_acercamiento_asteroide.sql) (T5.4). Las reglas de negocio viven en un solo lugar: si es de noche está en `dim_fecha`, si el cielo está despejado está en el hecho del pronóstico, y el formato de la clave de fecha está en la macro [id_fecha](clear_sky_py/macros/id_fecha.sql). El [README de marts](clear_sky_py/models/marts/README.md) cuenta el diseño y sus limitaciones, y [acercamientos_observables.sql](clear_sky_py/analyses/acercamientos_observables.sql) es la consulta que responde la pregunta.
 
 **Calidad: que nada se rompa en silencio.** `dbt build` corre 55 tests, y todos pasan ([salida completa](docs/dbt_build.txt)):
 - **Genéricos (T6.2):** `unique`, `not_null`, `accepted_values` y `relationships`, en los `.yml` de cada capa. Controlan las claves, el dominio de las ciudades y las relaciones entre hechos y dimensiones.
@@ -88,17 +88,16 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
    cp .env.example .env   # después, completar los valores
    ```
 
-2. Instalar las dependencias y correr el pipeline de dbt:
+2. Instalar las dependencias y construir los modelos:
 
    ```bash
-   uv sync                                         # instala Python 3.14, dbt v2 y Prefect según uv.lock
+   uv sync                              # instala Python 3.14, dbt v2 y Prefect según uv.lock
    cd clear_sky_py
-   uv run --env-file ../.env dbt debug             # verifica la conexión a MotherDuck
-   uv run --env-file ../.env dbt deps              # instala dbt_expectations y su dependencia dbt_date (también lo necesita Prefect)
-   uv run --env-file ../.env dbt parse             # valida el proyecto dbt
-   uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
-   uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
+   uv run --env-file ../.env dbt deps   # instala los paquetes de dbt; Prefect también los necesita
+   uv run --env-file ../.env dbt build  # construye los modelos y corre todos los tests
    ```
+
+   Los demás comandos, como verificar la conexión o la frescura de los datos, están en el [README de clear_sky_py](clear_sky_py/README.md#ejecución).
 
 ### Pipeline programado con Prefect
 
@@ -135,7 +134,8 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   │   └── marts/             # Star Schema: dim_ y fct_
 │   ├── macros/                # id_fecha y generate_schema_name
 │   ├── tests/                 # tests singulares
-│   ├── analyses/  seeds/  snapshots/
+│   ├── analyses/              # consulta que responde la pregunta del caso de uso
+│   ├── seeds/  snapshots/
 │   ├── dbt_project.yml
 │   ├── packages.yml           # dbt-expectations
 │   ├── package-lock.yml

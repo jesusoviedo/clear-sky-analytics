@@ -2,7 +2,7 @@
 
 Entre los datos ordenados de staging y el Star Schema quedan dos problemas por resolver. NASA corrige con el tiempo el diámetro, la magnitud y la clasificación de un asteroide, y el modelo tiene que recordar qué valía cada dato en cada momento. Además, el pronóstico cubre 7 días y los acercamientos 8, así que la dimensión de fechas no puede salir de una sola fuente.
 
-Esta capa resuelve los dos problemas sin cambiar el diseño de la tarea 4. Deja listas las piezas que después usan `dim_asteroide` y `dim_fecha`.
+Esta capa resuelve los dos problemas sin cambiar el Star Schema definido en el diseño (tarea 4), que se explica en el [README de marts](../marts/README.md). Deja listas las piezas que después usan `dim_asteroide` y `dim_fecha`.
 
 | Modelo | Una fila es | Alimenta |
 |---|---|---|
