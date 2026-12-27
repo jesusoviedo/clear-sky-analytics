@@ -63,6 +63,7 @@ La corrida queda como fallida en Prefect y las siguientes continúan en su horar
 
 | Qué pasó | Error en los logs | ¿Corre dbt? |
 |---|---|---|
+| Airbyte está apagado o no responde | `ConnectError` o `ReadTimeout` | No |
 | Airbyte rechaza el pedido o responde con error | `HTTPStatusError` | No |
 | El sync termina en `failed` o `cancelled` | `RuntimeError` | No |
 | El sync supera su tiempo máximo | `TimeoutError` | No. Airbyte puede terminarlo igual, y esos datos los toma el siguiente `dbt build` |

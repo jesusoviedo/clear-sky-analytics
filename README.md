@@ -8,17 +8,18 @@ Pipeline de datos que cruza el pronóstico del tiempo con los acercamientos de a
 
 La pregunta es simple: **¿va a estar despejado en una ciudad de Paraguay cuando pase un asteroide cerca de la Tierra?**
 
-Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA NeoWs** dice qué asteroides se acercan a la Tierra, cuándo es el máximo acercamiento y a qué distancia, velocidad y tamaño, y si son potencialmente peligrosos. **Open-Meteo** da el pronóstico hora por hora de temperatura, precipitación y nubosidad para Asunción y Encarnación. Ninguna sola alcanza: un acercamiento a mediodía o con el cielo cubierto no sirve para observar. El pipeline las une por la hora UTC y se queda con los acercamientos que caen de noche (entre las 20 y las 5, hora local) con nubosidad de hasta el 25 %.
+Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA NeoWs** dice qué asteroides se acercan a la Tierra, cuándo es el máximo acercamiento y a qué distancia, velocidad y tamaño, y si son potencialmente peligrosos. **Open-Meteo** da el pronóstico hora por hora de temperatura, precipitación y nubosidad para Asunción y Encarnación. Ninguna sola alcanza: un acercamiento a mediodía o con el cielo cubierto no sirve para observar. El pipeline las deja unidas por la hora UTC y marca qué horas son de noche (entre las 20 y las 5, hora local) y cuáles tienen el cielo despejado (nubosidad de hasta el 25 %). Con eso, una consulta sobre los marts filtra los acercamientos que se pueden observar.
 
 ## Cómo viaja el dato
 
 ```text
-Open-Meteo ─┐                                    ┌─ staging ─ intermediate ─ marts (Star Schema)
+                  ┌─── Prefect (horarios) ───┐
+Open-Meteo ─┐     ▼                          ▼   ┌─ staging ─ intermediate ─ marts (Star Schema)
             ├─ Airbyte ─ MotherDuck (raw) ─ dbt ─┤
 NASA NeoWs ─┘                                    └─ tests y documentación
 ```
 
-Todo empieza en **Airbyte**, con dos conectores hechos en el Connector Builder. Open-Meteo se sincroniza cada hora, porque el pronóstico cambia durante el día, y NeoWs una vez por día a las 07:00 de Paraguay, con una ventana de hoy más 7 días. Las dos sincronizaciones usan Full Refresh | Append: cada corrida agrega filas en lugar de reemplazarlas, así que la base guarda la historia de cada pronóstico y de cada acercamiento.
+**Prefect** marca el ritmo: en el horario de cada fuente dispara su sincronización y, cuando termina bien, corre dbt. De traer los datos se encarga **Airbyte**, con dos conectores hechos en el Connector Builder. Open-Meteo se sincroniza cada hora, porque el pronóstico cambia durante el día, y NeoWs una vez por día a las 07:00 de Paraguay, con una ventana de hoy más 7 días. Las dos sincronizaciones usan Full Refresh | Append: cada corrida agrega filas en lugar de reemplazarlas, así que la base guarda la historia de cada pronóstico y de cada acercamiento.
 
 | Fuente | Tabla en `raw` | Frecuencia |
 |---|---|---|
@@ -43,6 +44,8 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 - **Genéricos (T6.2):** `unique`, `not_null`, `accepted_values` y `relationships`, en los `.yml` de cada capa. Controlan las claves, el dominio de las ciudades y las relaciones entre hechos y dimensiones.
 - **dbt-expectations (T6.1 y T6.3):** el paquete se instala con [packages.yml](clear_sky_py/packages.yml), y sus cuatro tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml) controlan rangos, tipos y que haya exactamente dos ciudades.
 - **Singulares (T6.4):** ocho, en [clear_sky_py/tests/](clear_sky_py/tests/). Protegen lo que más importa: que la API key de NASA no quede guardada, que el SCD 2 no tenga versiones solapadas, que `dim_fecha` reproduzca los ejemplos del diseño y que ningún join pierda filas.
+
+**Orquestación: que todo corra solo.** El flow de [pipeline.py](orchestration/pipeline.py) sincroniza una fuente con Airbyte, espera a que termine y corre `dbt build`, con un horario para cada fuente. No es parte de las tareas 5 y 6: es el paso siguiente que prevé el diseño de la tarea 4. El detalle está en el [README de orchestration](orchestration/README.md).
 
 **Documentación: el mapa del pipeline.** Los nueve modelos y todas sus columnas están descritos en los `.yml` (T6.5). dbt docs dibuja con eso el DAG y el linaje de columnas. Las capturas están más abajo (T5.6 y T6.6).
 
