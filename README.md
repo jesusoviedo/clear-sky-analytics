@@ -97,30 +97,13 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 
 ### Pipeline programado con Prefect
 
-[orchestration/pipeline.py](orchestration/pipeline.py) dispara cada sync por la API de Airbyte, espera a que termine y corre `dbt build`, así los marts quedan al día después de cada carga. Si el sync falla o supera el tiempo máximo, dbt no corre; en ese caso, o si dbt falla o supera su propio tiempo máximo, la corrida queda como fallida en Prefect. El flow `actualizar_fuente` recibe la fuente y tiene un deployment por frecuencia:
-
-| Deployment | Fuente | Horario |
-|---|---|---|
-| `open-meteo-cada-hora` | Open-Meteo | Cada hora (UTC) |
-| `neows-diario` | NASA NeoWs | Todos los días, 07:00 de Paraguay |
-
-Desde la raíz, con el `.env` completo y cada comando en su terminal:
+Prefect sincroniza cada fuente con Airbyte en su horario, Open-Meteo cada hora y NeoWs todos los días a las 07:00 de Paraguay, y después de cada sync corre `dbt build`. Desde la raíz, con el `.env` completo y un servidor de Prefect activo:
 
 ```bash
-uv run prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api  # una sola vez
-uv run prefect server start                                          # servidor y UI en http://127.0.0.1:4200
-uv run python orchestration/pipeline.py                              # atiende los dos horarios; Ctrl+C para detenerlo
+uv run python orchestration/pipeline.py   # tiene que quedar corriendo en una terminal
 ```
 
-Las corridas van de a una: a las 07:00 coinciden los dos horarios, y así nunca hay dos `dbt build` a la vez sobre las mismas tablas.
-
-El último comando no termina solo: el script llama a `serve()`, que tiene que quedar corriendo en una terminal para atender los horarios. Si se cierra esa terminal, se detiene el servidor de Prefect o se apaga el equipo, no se ejecuta ninguna corrida. Para no sincronizar dos veces, las connections de Airbyte tienen que estar en modo *Manual*, sin su propio cron.
-
-Para correr el pipeline de una fuente en el momento, con esos procesos activos:
-
-```bash
-uv run prefect deployment run 'actualizar-fuente/neows-diario'
-```
+El [README de orchestration](orchestration/README.md) explica cómo levantar el servidor, la configuración, los horarios y qué pasa si algo falla.
 
 ### Documentación con linaje de columnas
 
@@ -150,7 +133,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   ├── packages.yml           # dbt-expectations
 │   ├── package-lock.yml
 │   └── profiles.yml
-├── orchestration/
+├── orchestration/             # orquestación con Prefect, con su README
 │   └── pipeline.py            # flow de Prefect: sync de Airbyte, dbt build y sus horarios
 ├── docs/
 │   ├── img/                   # portada y capturas de dbt docs

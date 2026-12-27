@@ -1,0 +1,70 @@
+# Orquestación con Prefect
+
+Acá se programa el pipeline. [pipeline.py](pipeline.py) sincroniza cada fuente con Airbyte y después corre dbt, así los marts quedan al día con cada carga. El caso de uso y el recorrido completo de los datos están en el [README principal](../README.md).
+
+## Qué hace el flow
+
+`actualizar_fuente` recibe una fuente (`neows` u `open_meteo`) y ejecuta tres tasks, una después de la otra:
+
+1. **`disparar_sync`** pide el sync por la API de Airbyte y obtiene el id del job.
+2. **`esperar_sync`** consulta ese job cada 30 segundos hasta que termina. Si queda en `incomplete`, sigue esperando: falló un intento, pero Airbyte todavía puede reintentar.
+3. **`construir_dbt`** corre `dbt build` sobre [clear_sky_py](../clear_sky_py/README.md): todos los modelos y todos los tests. La salida queda en los logs de Prefect.
+
+## Horarios
+
+Cada fuente tiene su deployment, porque sus datos cambian a ritmos distintos:
+
+| Deployment | Fuente | Horario |
+|---|---|---|
+| `open-meteo-cada-hora` | Open-Meteo | Cada hora (UTC) |
+| `neows-diario` | NASA NeoWs | Todos los días, 07:00 de Paraguay |
+
+Las corridas van de a una (`limit=1`). A las 07:00 coinciden los dos horarios, y así nunca hay dos `dbt build` a la vez sobre las mismas tablas.
+
+## Configuración
+
+Las variables se leen del `.env` de la raíz, que se crea a partir de [.env.example](../.env.example):
+
+| Variable | Para qué sirve | Predeterminado |
+|---|---|---|
+| `AIRBYTE_URL` | URL de la API de Airbyte | Obligatoria |
+| `AIRBYTE_CLIENT_ID`, `AIRBYTE_CLIENT_SECRET` | Credenciales de una Application de Airbyte | Obligatorias |
+| `AIRBYTE_CONN_OPEN_METEO`, `AIRBYTE_CONN_NEOWS` | Id de cada connection | Obligatorias |
+| `MOTHERDUCK_TOKEN` | Conexión de dbt a MotherDuck | Obligatoria |
+| `AIRBYTE_SEGUNDOS_ENTRE_CONSULTAS` | Pausa entre consultas al job | 30 |
+| `AIRBYTE_SEGUNDOS_MAXIMOS_DE_ESPERA` | Tiempo máximo de un sync | 900 (15 minutos) |
+| `DBT_SEGUNDOS_MAXIMOS` | Tiempo máximo de `dbt build` | 600 (10 minutos) |
+
+Los tiempos van en segundos enteros.
+
+En Airbyte, las dos connections tienen que estar en modo *Manual*, sin su propio cron. Si no, cada fuente se sincroniza dos veces.
+
+## Ejecución
+
+Antes de la primera vez hay que instalar las dependencias y los paquetes de dbt, como indica la [puesta en marcha](../README.md#puesta-en-marcha), y tener Airbyte corriendo. Después, desde la raíz del repositorio y con el servidor y el script cada uno en su terminal:
+
+```bash
+uv run prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api  # una sola vez
+uv run prefect server start                                          # servidor y UI en http://127.0.0.1:4200
+uv run python orchestration/pipeline.py                              # atiende los dos horarios; Ctrl+C para detenerlo
+```
+
+El último comando no termina solo: el script llama a `serve()`, que tiene que quedar corriendo en una terminal para atender los horarios. Si se cierra esa terminal, se detiene el servidor de Prefect o se apaga el equipo, no se ejecuta ninguna corrida.
+
+Para actualizar una fuente en el momento, con esos procesos activos:
+
+```bash
+uv run prefect deployment run 'actualizar-fuente/neows-diario'
+```
+
+## Si algo falla
+
+La corrida queda como fallida en Prefect y las siguientes continúan en su horario.
+
+| Qué pasó | Error en los logs | ¿Corre dbt? |
+|---|---|---|
+| Airbyte rechaza el pedido o responde con error | `HTTPStatusError` | No |
+| El sync termina en `failed` o `cancelled` | `RuntimeError` | No |
+| El sync supera su tiempo máximo | `TimeoutError` | No. Airbyte puede terminarlo igual, y esos datos los toma el siguiente `dbt build` |
+| Falla un modelo o un test | `RuntimeError`, con la salida de dbt | Sí, con errores |
+| `dbt build` supera su tiempo máximo | `TimeoutExpired` | Se corta. El detalle queda en `clear_sky_py/logs/` |

@@ -3,3 +3,4 @@
 logs/
 clear_sky_py/.user.yml
 contexto/
+__pycache__/
