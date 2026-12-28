@@ -99,6 +99,16 @@ Todas son de `actualizar-fuente`, el único flow de este proyecto, que tiene los
 
 ![Flow actualizar-fuente en Prefect, con sus 2 deployments](../docs/img/t7_prefect_flows.png)
 
+En el Timeline de Airbyte se ven los syncs que dispararon esas corridas. NeoWs tuvo el de las 07:00:
+
+![Timeline de NASA NeoWs en Airbyte, con el sync de las 07:00 terminado con éxito](../docs/img/t7_airbyte_timeline_neows.png)
+
+Open-Meteo tiene uno por hora. El de las 07:00 empezó a las 07:02 porque esperó a que terminara la corrida de NeoWs:
+
+![Timeline de Open-Meteo en Airbyte, con un sync por hora, todos con éxito](../docs/img/t7_airbyte_timeline_open_meteo.png)
+
+Airbyte los muestra como «manually started» porque los inicia Prefect por la API y no un horario propio de la connection.
+
 ## Si algo falla
 
 La corrida queda como fallida en Prefect y las siguientes continúan en su horario.

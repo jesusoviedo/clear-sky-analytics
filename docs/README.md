@@ -11,6 +11,8 @@ Esta carpeta reúne el material visual del repositorio y la evidencia de las cor
 | [t6_6_fct_acercamiento_columnas.png](img/t6_6_fct_acercamiento_columnas.png) | Las columnas documentadas de `fct_acercamiento_asteroide`, con su tipo (tarea 6, punto 6). |
 | [t7_airbyte_application.png](img/t7_airbyte_application.png) | La página Applications de Airbyte, de donde salen las credenciales de la API. |
 | [t7_airbyte_connections_manual.png](img/t7_airbyte_connections_manual.png) | Las connections de NASA NeoWs y Open-Meteo en modo Manual: los horarios los maneja Prefect. |
+| [t7_airbyte_timeline_neows.png](img/t7_airbyte_timeline_neows.png) | El sync de NASA NeoWs de las 07:00, disparado por Prefect y terminado con éxito. |
+| [t7_airbyte_timeline_open_meteo.png](img/t7_airbyte_timeline_open_meteo.png) | Los syncs de Open-Meteo, uno por hora, disparados por Prefect y terminados con éxito. |
 | [t7_env.png](img/t7_env.png) | El `.env` con todas las variables del pipeline y los valores sensibles tapados. |
 | [t7_motherduck_schemas.png](img/t7_motherduck_schemas.png) | Las tablas y vistas de cada schema en MotherDuck, con los nueve modelos de dbt (tarea 7, punto 2). |
 | [t7_prefect_dashboard.png](img/t7_prefect_dashboard.png) | El dashboard de Prefect: 20 corridas en el día y 0 fallidas. |
