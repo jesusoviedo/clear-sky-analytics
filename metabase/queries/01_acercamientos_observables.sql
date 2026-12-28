@@ -1,9 +1,8 @@
 -- Pregunta: ¿cuántos acercamientos en las noches del rango elegido se podrían observar desde al
 -- menos una ciudad? Son los que caen en la ventana de observación y con cielo despejado.
 -- Grano: un único número. Un acercamiento observable desde las dos ciudades cuenta una sola vez.
--- Deduplicación: se usa la última extracción. En los acercamientos la clave es asteroide + día UTC,
--- porque un asteroide tiene a lo sumo un acercamiento por día: si NASA corrige la hora, la versión
--- vieja se descarta. En el pronóstico la clave es ciudad + hora.
+-- Deduplicación: se usa la última extracción. En los acercamientos la clave es id_asteroide +
+-- id_fecha (la hora UTC) y en el pronóstico, ciudad + hora.
 -- Filtros: ciudad (dim_ciudad.ciudad) y fecha (dim_fecha.fecha_noche, que no parte la noche en dos
 -- como la fecha UTC). Las dimensiones van sin alias porque los Field Filter de Metabase usan el
 -- nombre completo de la tabla.
@@ -13,8 +12,7 @@ WITH
   acercamientos_ult AS (
     SELECT
       d.id_asteroide,
-      a.id_fecha,
-      a.fecha_hora_acercamiento_utc
+      a.id_fecha
     FROM
       marts.fct_acercamiento_asteroide AS a
       INNER JOIN marts.dim_asteroide AS d ON a.sk_asteroide = d.sk_asteroide
@@ -22,7 +20,7 @@ WITH
       ROW_NUMBER() OVER (
         PARTITION BY
           d.id_asteroide,
-          CAST(a.fecha_hora_acercamiento_utc AS DATE)
+          a.id_fecha
         ORDER BY
           a.fecha_extraccion DESC
       ) = 1

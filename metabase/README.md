@@ -48,7 +48,7 @@ Solo las del schema `marts`, que ya están tipadas, documentadas y probadas:
 Los dos hechos guardan todas las extracciones, así que cada consulta tiene que quedarse con la última. En el dashboard se hace así:
 
 - **Pronóstico:** la última `fecha_extraccion` por ciudad y hora.
-- **Acercamientos:** la última `fecha_extraccion` por asteroide y día UTC. Un asteroide tiene a lo sumo un acercamiento por día, así que, si NASA corrige la hora dentro del mismo día, la versión vieja se descarta.
+- **Acercamientos:** la última `fecha_extraccion` por `id_asteroide` e `id_fecha` (la hora UTC). Si NASA corrige la hora de un acercamiento, puede aparecer dos veces; ver las [limitaciones de marts](../clear_sky_py/models/marts/README.md#limitaciones).
 
 Qué significan la ventana de observación, el cielo despejado y la noche está en el [README de marts](../clear_sky_py/models/marts/README.md#reglas-de-negocio).
 
