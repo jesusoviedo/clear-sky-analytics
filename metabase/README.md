@@ -63,11 +63,12 @@ En Metabase, las preguntas y el dashboard están en la colección **Clear Sky An
 | Acercamientos observables | Número | Cuántos acercamientos en las noches del rango elegido se podrían observar desde al menos una ciudad: caen en la ventana de observación y con cielo despejado, según el último pronóstico | [01_acercamientos_observables.sql](queries/01_acercamientos_observables.sql) |
 | Nubosidad por hora | Línea | Cómo evoluciona la nubosidad en cada ciudad, hora por hora, según el último pronóstico | [02_nubosidad_por_hora.sql](queries/02_nubosidad_por_hora.sql) |
 | Horas despejadas por noche | Barras, agrupadas por ciudad | En qué noches conviene observar y desde dónde: horas despejadas dentro de la ventana de observación, según el último pronóstico. Solo muestra las noches con las 10 horas pronosticadas | [03_horas_despejadas_por_noche.sql](queries/03_horas_despejadas_por_noche.sql) |
+| Acercamientos por noche | Barras apiladas por peligrosidad | Cuántos acercamientos caen en la ventana de observación cada noche y cuántos son potencialmente peligrosos. No mira el clima | [04_acercamientos_por_peligrosidad.sql](queries/04_acercamientos_por_peligrosidad.sql) |
 
 | Filtro | Campo | A qué visualizaciones se aplica |
 |---|---|---|
 | Ciudad (`{{ciudad}}`) | `dim_ciudad.ciudad` | Acercamientos observables, Nubosidad por hora y Horas despejadas por noche |
-| Fecha (`{{fecha}}`) | `dim_fecha.fecha_noche` | Acercamientos observables, Nubosidad por hora y Horas despejadas por noche |
+| Fecha (`{{fecha}}`) | `dim_fecha.fecha_noche` | Acercamientos observables, Nubosidad por hora, Horas despejadas por noche y Acercamientos por noche |
 
 En Metabase, las dos variables se definen como Field Filter y apuntan a esas columnas. La fecha es la de la noche: la madrugada cuenta como parte de la noche anterior. Los dos filtros son opcionales: sin fecha, se toman todas las noches guardadas, también las pasadas.
 
