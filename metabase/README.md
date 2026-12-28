@@ -45,7 +45,12 @@ Solo las del schema `marts`, que ya están tipadas, documentadas y probadas:
 | `fct_pronostico_por_ciudad` | El pronóstico por ciudad y hora |
 | `fct_acercamiento_asteroide` | Los acercamientos a la Tierra |
 
-Los dos hechos guardan todas las extracciones, así que cada consulta tiene que quedarse con la última. Cómo hacerlo, y qué significa cada regla, está en el [README de marts](../clear_sky_py/models/marts/README.md#reglas-de-negocio).
+Los dos hechos guardan todas las extracciones, así que cada consulta tiene que quedarse con la última. En el dashboard se hace así:
+
+- **Pronóstico:** la última `fecha_extraccion` por ciudad y hora.
+- **Acercamientos:** la última `fecha_extraccion` por asteroide y día UTC. Un asteroide tiene a lo sumo un acercamiento por día, así que, si NASA corrige la hora dentro del mismo día, la versión vieja se descarta.
+
+Qué significan la ventana de observación, el cielo despejado y la noche está en el [README de marts](../clear_sky_py/models/marts/README.md#reglas-de-negocio).
 
 ## Dashboard
 
@@ -53,11 +58,15 @@ Los dos hechos guardan todas las extracciones, así que cada consulta tiene que 
 
 | Visualización | Tipo de gráfico | Qué responde | Consulta |
 |---|---|---|---|
-| Pendiente | | | |
+| Acercamientos observables | Número | Cuántos acercamientos en las noches del rango elegido se podrían observar desde al menos una ciudad: caen en la ventana de observación y con cielo despejado, según el último pronóstico | [01_acercamientos_observables.sql](queries/01_acercamientos_observables.sql) |
+| Nubosidad por hora | Línea | Cómo evoluciona la nubosidad en cada ciudad, hora por hora, según el último pronóstico | [02_nubosidad_por_hora.sql](queries/02_nubosidad_por_hora.sql) |
 
 | Filtro | Campo | A qué visualizaciones se aplica |
 |---|---|---|
-| Pendiente | | |
+| Ciudad (`{{ciudad}}`) | `dim_ciudad.ciudad` | Acercamientos observables y Nubosidad por hora |
+| Fecha (`{{fecha}}`) | `dim_fecha.fecha_noche` | Acercamientos observables y Nubosidad por hora |
+
+En Metabase, las dos variables se definen como Field Filter y apuntan a esas columnas. La fecha es la de la noche: la madrugada cuenta como parte de la noche anterior. Los dos filtros son opcionales: sin fecha, se toman todas las noches guardadas, también las pasadas.
 
 ## Problemas conocidos
 
