@@ -56,6 +56,8 @@ Qué significan la ventana de observación, el cielo despejado y la noche está 
 
 **Pendiente.** Va a tener al menos 5 visualizaciones y 2 filtros. El SQL de cada visualización se guarda en [queries/](queries/README.md).
 
+En Metabase, las preguntas y el dashboard están en la colección **Clear Sky Analytics**, dentro de «Nuestros análisis». Así quedan juntos y separados de los ejemplos que trae Metabase.
+
 | Visualización | Tipo de gráfico | Qué responde | Consulta |
 |---|---|---|---|
 | Acercamientos observables | Número | Cuántos acercamientos en las noches del rango elegido se podrían observar desde al menos una ciudad: caen en la ventana de observación y con cielo despejado, según el último pronóstico | [01_acercamientos_observables.sql](queries/01_acercamientos_observables.sql) |

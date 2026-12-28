@@ -54,5 +54,5 @@ FROM
 WHERE
   dim_fecha.es_ventana_observacion
   AND p.es_cielo_despejado
-  AND {{ciudad}}
+  [[AND {{ciudad}}]]
   [[AND {{fecha}}]]
