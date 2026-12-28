@@ -13,7 +13,10 @@ Esta carpeta reúne el material visual del repositorio y la evidencia de las cor
 | [t7_airbyte_connections_manual.png](img/t7_airbyte_connections_manual.png) | Las connections de NASA NeoWs y Open-Meteo en modo Manual: los horarios los maneja Prefect. |
 | [t7_env.png](img/t7_env.png) | El `.env` con todas las variables del pipeline y los valores sensibles tapados. |
 | [t7_motherduck_schemas.png](img/t7_motherduck_schemas.png) | Las tablas y vistas de cada schema en MotherDuck, con los nueve modelos de dbt (tarea 7, punto 2). |
-| [t7_prefect_deployments.png](img/t7_prefect_deployments.png) | Los dos deployments de Prefect activos, con sus horarios. |
+| [t7_prefect_dashboard.png](img/t7_prefect_dashboard.png) | El dashboard de Prefect: 20 corridas en el día y 0 fallidas. |
+| [t7_prefect_deployments.png](img/t7_prefect_deployments.png) | Los dos deployments de Prefect activos, con sus horarios y la actividad de cada uno. |
 | [t7_prefect_flow_run.png](img/t7_prefect_flow_run.png) | Una corrida completa: sync, espera y `dbt build`. |
+| [t7_prefect_flows.png](img/t7_prefect_flows.png) | `actualizar-fuente`, el flow de este proyecto, con sus 2 deployments. |
 | [t7_prefect_logs_dbt.png](img/t7_prefect_logs_dbt.png) | El final de los logs de esa corrida: `dbt build` con 64 de 64 nodos con éxito. |
+| [t7_prefect_runs.png](img/t7_prefect_runs.png) | Las corridas del último día, todas completas, y las próximas ya programadas. |
 | [t7_prefect_serve.png](img/t7_prefect_serve.png) | Las dos terminales: el servidor de Prefect y `pipeline.py` atendiendo los deployments. |

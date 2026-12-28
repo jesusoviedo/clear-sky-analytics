@@ -82,7 +82,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | T7.2 | dbt: modelos en `main_staging` y `main_marts` ejecutándose. Acá son los schemas `staging` y `marts`, por la macro [generate_schema_name.sql](clear_sky_py/macros/generate_schema_name.sql); se mantuvieron así porque vienen del diseño de las tareas 4 a 6. [clear_sky_py/](clear_sky_py/README.md), [t7_prefect_logs_dbt.png](docs/img/t7_prefect_logs_dbt.png), [dbt_build.txt](docs/dbt_build.txt), [t7_motherduck_schemas.png](docs/img/t7_motherduck_schemas.png) (ver «Capturas») |
 | T7.3 | Prefect: pipeline completo, con el `.env` configurado. [pipeline.py](orchestration/pipeline.py), [.env.example](.env.example), [README de orchestration](orchestration/README.md), [t7_env.png](docs/img/t7_env.png) |
 | T7.4 | [Metabase](metabase/README.md): dashboard con al menos 5 visualizaciones y 2 filtros. **Pendiente** |
-| T7.5 | Capturas de Prefect con una ejecución exitosa: [t7_prefect_flow_run.png](docs/img/t7_prefect_flow_run.png), [t7_prefect_deployments.png](docs/img/t7_prefect_deployments.png), [t7_prefect_serve.png](docs/img/t7_prefect_serve.png). **Pendiente:** la captura del dashboard |
+| T7.5 | Capturas de Prefect con una ejecución exitosa: [t7_prefect_flow_run.png](docs/img/t7_prefect_flow_run.png), [t7_prefect_deployments.png](docs/img/t7_prefect_deployments.png), [t7_prefect_serve.png](docs/img/t7_prefect_serve.png), [t7_prefect_runs.png](docs/img/t7_prefect_runs.png), [t7_prefect_dashboard.png](docs/img/t7_prefect_dashboard.png) (dashboard de Prefect). **Pendiente:** la captura del dashboard de Metabase |
 </details>
 
 ## Requisitos

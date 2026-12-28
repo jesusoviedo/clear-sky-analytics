@@ -67,7 +67,7 @@ En la primera terminal queda el servidor. En la segunda, el script confirma que 
 
 Con el script activo, los dos deployments aparecen en la UI como `Ready`, cada uno con su horario:
 
-![Deployments neows-diario y open-meteo-cada-hora activos en Prefect](../docs/img/t7_prefect_deployments.png)
+![Deployments open-meteo-cada-hora y neows-diario activos en Prefect, con la actividad de cada uno](../docs/img/t7_prefect_deployments.png)
 
 Para actualizar una fuente en el momento, con esos procesos activos:
 
@@ -84,6 +84,20 @@ La corrida de Open-Meteo del 27 de diciembre de 2026 a las 14:00, lanzada por su
 Los logs de esa misma corrida terminan con el resumen de `dbt build`: 9 modelos y 55 tests, 64 de 64 con éxito.
 
 ![Final de los logs de la corrida, con el resumen de dbt build y el estado Completed](../docs/img/t7_prefect_logs_dbt.png)
+
+## Corridas programadas
+
+Las corridas del último día, del 27 al 28 de diciembre de 2026, terminaron todas en `Completed`. En amarillo se ven las próximas, que Prefect ya dejó programadas:
+
+![Corridas del último día en Prefect, todas completas, y las próximas ya programadas](../docs/img/t7_prefect_runs.png)
+
+El dashboard de Prefect las resume: 20 corridas en el día y 0 fallidas.
+
+![Dashboard de Prefect con 20 corridas completas en el día y 0 fallidas](../docs/img/t7_prefect_dashboard.png)
+
+Todas son de `actualizar-fuente`, el único flow de este proyecto, que tiene los dos deployments. El contador de la captura dice «2 Flows» porque el mismo servidor de Prefect también guarda un flow de otro proyecto:
+
+![Flow actualizar-fuente en Prefect, con sus 2 deployments](../docs/img/t7_prefect_flows.png)
 
 ## Si algo falla
 
