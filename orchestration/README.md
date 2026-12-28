@@ -91,7 +91,7 @@ Las corridas del último día, del 27 al 28 de diciembre de 2026, terminaron tod
 
 ![Corridas del último día en Prefect, todas completas, y las próximas ya programadas](../docs/img/t7_prefect_runs.png)
 
-El dashboard de Prefect las resume: 20 corridas en el día y 0 fallidas.
+El dashboard de Prefect las resume: 20 corridas en el día y 0 fallidas, antes de la [prueba de fallo](#si-algo-falla).
 
 ![Dashboard de Prefect con 20 corridas completas en el día y 0 fallidas](../docs/img/t7_prefect_dashboard.png)
 

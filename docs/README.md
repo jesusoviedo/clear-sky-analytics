@@ -15,7 +15,7 @@ Esta carpeta reúne el material visual del repositorio y la evidencia de las cor
 | [t7_airbyte_timeline_open_meteo.png](img/t7_airbyte_timeline_open_meteo.png) | Los syncs de Open-Meteo, uno por hora, disparados por Prefect y terminados con éxito. |
 | [t7_env.png](img/t7_env.png) | El `.env` con todas las variables del pipeline y los valores sensibles tapados. |
 | [t7_motherduck_schemas.png](img/t7_motherduck_schemas.png) | Las tablas y vistas de cada schema en MotherDuck, con los nueve modelos de dbt (tarea 7, punto 2). |
-| [t7_prefect_dashboard.png](img/t7_prefect_dashboard.png) | El dashboard de Prefect: 20 corridas en el día y 0 fallidas. |
+| [t7_prefect_dashboard.png](img/t7_prefect_dashboard.png) | El dashboard de Prefect, antes de la prueba de fallo: 20 corridas en el día y 0 fallidas. |
 | [t7_prefect_deployments.png](img/t7_prefect_deployments.png) | Los dos deployments de Prefect activos, con sus horarios y la actividad de cada uno. |
 | [t7_prefect_flow_run.png](img/t7_prefect_flow_run.png) | Una corrida completa: sync, espera y `dbt build`. |
 | [t7_prefect_flows.png](img/t7_prefect_flows.png) | `actualizar-fuente`, el flow de este proyecto, con sus 2 deployments. |
