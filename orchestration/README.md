@@ -121,3 +121,7 @@ La corrida queda como fallida en Prefect y las siguientes continúan en su horar
 | El sync supera su tiempo máximo | `TimeoutError` | No. Airbyte puede terminarlo igual, y esos datos los toma el siguiente `dbt build` |
 | Falla un modelo o un test | `RuntimeError`, con la salida de dbt | Sí, con errores |
 | `dbt build` supera su tiempo máximo | `TimeoutExpired` | Se corta. El detalle queda en `clear_sky_py/logs/` |
+
+Por ejemplo, para probarlo, el sync de Open-Meteo de las 09:00 del 28 de diciembre de 2026 se canceló desde Airbyte. `esperar_sync` falló con `RuntimeError: El job 295 de Airbyte terminó en cancelled` y `construir_dbt` no llegó a empezar, así que los marts quedaron como estaban:
+
+![Corrida fallida en Prefect: disparar_sync completa, esperar_sync fallida y construir_dbt sin ejecutar](../docs/img/t7_prefect_run_fallido.png)

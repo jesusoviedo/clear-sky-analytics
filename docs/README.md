@@ -20,5 +20,6 @@ Esta carpeta reúne el material visual del repositorio y la evidencia de las cor
 | [t7_prefect_flow_run.png](img/t7_prefect_flow_run.png) | Una corrida completa: sync, espera y `dbt build`. |
 | [t7_prefect_flows.png](img/t7_prefect_flows.png) | `actualizar-fuente`, el flow de este proyecto, con sus 2 deployments. |
 | [t7_prefect_logs_dbt.png](img/t7_prefect_logs_dbt.png) | El final de los logs de esa corrida: `dbt build` con 64 de 64 nodos con éxito. |
+| [t7_prefect_run_fallido.png](img/t7_prefect_run_fallido.png) | Una corrida fallida a propósito: se canceló el sync en Airbyte y `dbt build` no se ejecutó. |
 | [t7_prefect_runs.png](img/t7_prefect_runs.png) | Las corridas del último día, todas completas, y las próximas ya programadas. |
 | [t7_prefect_serve.png](img/t7_prefect_serve.png) | Las dos terminales: el servidor de Prefect y `pipeline.py` atendiendo los deployments. |
