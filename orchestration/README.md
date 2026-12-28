@@ -7,7 +7,7 @@ Acá se programa el pipeline. [pipeline.py](pipeline.py) sincroniza cada fuente 
 `actualizar_fuente` recibe una fuente (`neows` u `open_meteo`) y ejecuta tres tasks, una después de la otra:
 
 1. **`disparar_sync`** pide el sync por la API de Airbyte y obtiene el id del job.
-2. **`esperar_sync`** consulta ese job cada 30 segundos hasta que termina. Si queda en `incomplete`, sigue esperando: falló un intento, pero Airbyte todavía puede reintentar.
+2. **`esperar_sync`** consulta ese job hasta que termina, por defecto cada 30 segundos. Si queda en `incomplete`, sigue esperando: falló un intento, pero Airbyte todavía puede reintentar.
 3. **`construir_dbt`** corre `dbt build` sobre [clear_sky_py](../clear_sky_py/README.md): todos los modelos y todos los tests. La salida queda en los logs de Prefect.
 
 ## Horarios
@@ -58,6 +58,8 @@ uv run prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api  # una sola 
 uv run prefect server start                                          # servidor y UI en http://127.0.0.1:4200
 uv run python orchestration/pipeline.py                              # atiende los dos horarios; Ctrl+C para detenerlo
 ```
+
+Hay que lanzarlo con `uv run`: el script llama al comando `dbt`, y así usa el dbt v2 del proyecto.
 
 El último comando no termina solo: el script llama a `serve()`, que tiene que quedar corriendo en una terminal para atender los horarios. Si se cierra esa terminal, se detiene el servidor de Prefect o se apaga el equipo, no se ejecuta ninguna corrida.
 

@@ -8,7 +8,7 @@ Pipeline de datos que cruza el pronóstico del tiempo con los acercamientos de a
 
 La pregunta es simple: **¿va a estar despejado en una ciudad de Paraguay cuando pase un asteroide cerca de la Tierra?**
 
-Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA NeoWs** dice qué asteroides se acercan a la Tierra, cuándo es el máximo acercamiento y a qué distancia, velocidad y tamaño, y si son potencialmente peligrosos. **Open-Meteo** da el pronóstico hora por hora de temperatura, precipitación y nubosidad para Asunción y Encarnación. Ninguna sola alcanza: un acercamiento a mediodía o con el cielo cubierto no sirve para observar. El pipeline las deja unidas por la hora UTC y marca qué horas son de noche (entre las 20 y las 5, hora local) y cuáles tienen el cielo despejado (nubosidad de hasta el 25 %). Con eso, [una consulta sobre los marts](clear_sky_py/analyses/acercamientos_observables.sql) filtra los acercamientos que se pueden observar.
+Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA NeoWs** dice qué asteroides se acercan a la Tierra, cuándo es el máximo acercamiento y a qué distancia y velocidad pasan, qué tamaño tienen y si son potencialmente peligrosos. **Open-Meteo** da el pronóstico hora por hora de temperatura, precipitación y nubosidad para Asunción y Encarnación. Ninguna sola alcanza: un acercamiento a mediodía o con el cielo cubierto no sirve para observar. El pipeline las deja unidas por la hora UTC y marca qué horas son de noche (de las 20:00 a las 05:59, hora local) y cuáles tienen el cielo despejado (nubosidad de hasta el 25 %). Con eso, [una consulta sobre los marts](clear_sky_py/analyses/acercamientos_observables.sql) filtra los acercamientos que se pueden observar.
 
 ## Cómo viaja el dato
 
@@ -88,7 +88,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 ## Requisitos
 
 - Python 3.14, fijado en `.python-version`.
-- [uv](https://docs.astral.sh/uv/), que instala dbt v2 (`dbt~=2.0.20` en `pyproject.toml`).
+- [uv](https://docs.astral.sh/uv/), que instala dbt v2 (`dbt~=2.0.20` en `pyproject.toml`) y Prefect.
 - Una cuenta de MotherDuck con la base `clear_sky_py` y el schema `raw` cargado por Airbyte. Si todavía no hay datos, primero hay que seguir el [README de airbyte](airbyte/README.md).
 - Para programar el pipeline: Airbyte corriendo en local, con las dos connections creadas y una [Application](airbyte/README.md#application-para-la-api) para usar su API.
 
@@ -139,9 +139,9 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 
 ```text
 .
-├── airbyte/                   # guía para configurar Airbyte
+├── airbyte/                   # guía para configurar Airbyte, con su README
 │   └── connectors/            # conectores de Open-Meteo y NASA NeoWs en YAML
-├── clear_sky_py/              # proyecto dbt
+├── clear_sky_py/              # proyecto dbt, con su README y uno por capa
 │   ├── models/
 │   │   ├── staging/           # fuentes raw (_sources.yml) y modelos stg_
 │   │   ├── intermediate/      # modelos int_: versiones SCD 2 y serie de horas
@@ -159,7 +159,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 ├── metabase/                  # Metabase con Docker, con su README
 │   ├── docker-compose.yml     # servicio con el driver de DuckDB
 │   └── queries/               # SQL de cada visualización del dashboard
-├── docs/
+├── docs/                      # evidencia del proyecto, con su README
 │   ├── img/                   # portada y capturas de dbt docs, Airbyte, Prefect y MotherDuck
 │   └── dbt_build.txt          # salida de dbt build (64 de 64)
 ├── .env.example               # variables de entorno, sin secretos
@@ -199,7 +199,7 @@ Summary: 64 total | 64 success
 
 Como ejemplo de la documentación, `fct_acercamiento_asteroide`. dbt docs v2 la reparte en dos pestañas, así que son dos capturas.
 
-**Pestaña General:** la descripción del modelo (grano, versión SCD 2 vigente en `fecha_extraccion` y deduplicación en las consultas) y su linaje. Arriba están los modelos y la fuente de los que depende (`dim_asteroide`, `int_asteroide_versiones`, `stg_nasa_neows__acercamiento_asteroide` y `neo_obtener_lista_asteroide`), y abajo sus 7 tests.
+**Pestaña General:** la descripción del modelo (grano, versión SCD 2 vigente en `fecha_extraccion` y deduplicación en las consultas) y su linaje. A la izquierda están los modelos y la fuente de los que depende (`dim_asteroide`, `int_asteroide_versiones`, `stg_nasa_neows__acercamiento_asteroide` y `neo_obtener_lista_asteroide`), y a la derecha, sus 7 tests.
 
 ![fct_acercamiento_asteroide: descripción y linaje](docs/img/t6_6_fct_acercamiento_general.png)
 
@@ -213,7 +213,7 @@ Los nueve modelos están en los schemas `staging`, `intermediate` y `marts`; `st
 
 ![Consulta en MotherDuck con las tablas y vistas de cada schema](docs/img/t7_motherduck_schemas.png)
 
-Las capturas de Airbyte y Prefect están en el [README de orchestration](orchestration/README.md).
+Las capturas de Airbyte y Prefect están en el [README de orchestration](orchestration/README.md), y la lista de todas las imágenes, en el [README de docs](docs/README.md).
 
 ## Próximos pasos
 

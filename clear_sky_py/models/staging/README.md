@@ -13,8 +13,6 @@ Definida en [_sources.yml](_sources.yml), con freshness configurada sobre `_airb
 | `om_obtener_prediccion` | Una ciudad en una sync, con 168 horas de pronóstico en listas dentro de `hourly` |
 | `neo_obtener_lista_asteroide` | Un asteroide en una sync, con su acercamiento dentro de la lista `close_approach_data` |
 
-Las syncs son Append, así que la misma ciudad o el mismo asteroide aparece una vez por extracción.
-
 `_airbyte_extracted_at` es un timestamp sin zona horaria y está en UTC (confirmado con una query).
 Por eso se puede ignorar el warning `dbt9002` de `dbt source freshness`, que avisa que asume UTC.
 

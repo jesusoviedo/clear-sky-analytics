@@ -13,8 +13,8 @@ Los modelos se materializan como tablas en el schema `marts`; la documentación 
 | `fct_pronostico_por_ciudad` | Una fila = ciudad × hora pronosticada × `fecha_extraccion`. Medidas sin agregar: `temperatura_celsius`, `precipitacion_mm` y `nubosidad_pct`. `es_cielo_despejado` se calcula al cargar. |
 | `fct_acercamiento_asteroide` | Una fila = un acercamiento de un asteroide según una extracción. `id_fecha` sale de truncar a la hora el acercamiento en UTC. Apunta a la versión de `dim_asteroide` vigente en su `fecha_extraccion`. Medidas: `distancia_minima_km` y `velocidad_relativa_kmh`. Se guardan todas las versiones. |
 | `dim_fecha` | Una fila por hora UTC. Sale de `int_horas_utc`, una serie continua que cubre las horas de las dos fuentes. PK `id_fecha` = `AAAAMMDDHH`, calculada del timestamp. Tiene `fecha_utc`, `hora_utc`, `fecha_hora_local`, `es_ventana_observacion` y `fecha_noche`. |
-| `dim_ciudad` | Una fila por ciudad. `id_ciudad` = hash md5 del nombre en minúsculas. Tiene latitud, longitud y `elevacion_m`, tomadas de la última extracción: si Open-Meteo las ajustara, la ciudad no se duplica. |
-| `dim_asteroide` | Sale de `int_asteroide_versiones`. SCD tipo 2: NASA refina diámetro, magnitud y marcas de peligro y Sentry. PK `sk_asteroide` = md5(`id_asteroide` + `vigente_desde`). Tiene `vigente_desde`, `vigente_hasta` (9999-12-31 para la versión vigente) y `es_actual`. |
+| `dim_ciudad` | Una fila por ciudad. `id_ciudad` = hash md5 del nombre en minúsculas. Tiene latitud, longitud y `elevacion_m`, tomadas de la última extracción: si Open-Meteo las ajustara, la ciudad no se duplica. Los nombres van sin tilde (`Asuncion`, `Encarnacion`), tal como los carga el conector. |
+| `dim_asteroide` | Sale de `int_asteroide_versiones`. SCD tipo 2: abre una versión nueva cuando NASA cambia el nombre, la URL, el diámetro, la magnitud o las marcas de peligro y Sentry. PK `sk_asteroide` = md5(`id_asteroide` + `vigente_desde`). Tiene `vigente_desde`, `vigente_hasta` (9999-12-31 para la versión vigente) y `es_actual`. |
 
 ## Reglas de negocio
 
