@@ -54,7 +54,7 @@ Qué significan la ventana de observación, el cielo despejado y la noche está 
 
 ## Dashboard
 
-El dashboard **Observación de asteroides** tiene 5 visualizaciones y 2 filtros. El SQL de cada visualización se guarda en [queries/](queries/README.md).
+El dashboard **Observación de asteroides** tiene 5 visualizaciones, 2 filtros y una tarjeta de texto con las definiciones para leerlo. El SQL de cada visualización se guarda en [queries/](queries/README.md).
 
 En Metabase, las preguntas y el dashboard están en la colección **Clear Sky Analytics**, dentro de «Nuestros análisis». Así quedan juntos y separados de los ejemplos que trae Metabase.
 
@@ -84,6 +84,10 @@ La parte de arriba muestra cuántos acercamientos se pueden observar, cuántos c
 Abajo están las horas despejadas de cada noche por ciudad y el detalle de los acercamientos observables. La tabla se desplaza en horizontal para ver el resto de las columnas:
 
 ![Dashboard Observación de asteroides: horas despejadas por noche y tabla con el detalle de los acercamientos](../docs/img/t7_metabase_dashboard_2.png)
+
+Al final, una tarjeta de texto explica cómo leer los números:
+
+![Tarjeta «Cómo leer este dashboard», con las definiciones de cielo despejado, ventana de observación, noche, observable y peligrosidad](../docs/img/t7_metabase_dashboard_3.png)
 
 ### Los filtros en acción
 

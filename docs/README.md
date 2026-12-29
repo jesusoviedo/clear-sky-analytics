@@ -16,6 +16,7 @@ Esta carpeta reúne el material visual del repositorio y la evidencia de las cor
 | [t7_env.png](img/t7_env.png) | El `.env` con todas las variables del pipeline y los valores sensibles tapados. |
 | [t7_metabase_dashboard_1.png](img/t7_metabase_dashboard_1.png) | La parte superior del dashboard de Metabase: acercamientos observables, peligrosidad y nubosidad por hora (tarea 7, punto 5). |
 | [t7_metabase_dashboard_2.png](img/t7_metabase_dashboard_2.png) | La parte inferior: horas despejadas por noche y detalle de los acercamientos (tarea 7, punto 5). |
+| [t7_metabase_dashboard_3.png](img/t7_metabase_dashboard_3.png) | La tarjeta de texto del dashboard, con las definiciones para leerlo. |
 | [t7_motherduck_schemas.png](img/t7_motherduck_schemas.png) | Las tablas y vistas de cada schema en MotherDuck, con los nueve modelos de dbt (tarea 7, punto 2). |
 | [t7_prefect_dashboard.png](img/t7_prefect_dashboard.png) | El dashboard de Prefect, antes de la prueba de fallo: 20 corridas en el día y 0 fallidas. |
 | [t7_prefect_deployments.png](img/t7_prefect_deployments.png) | Los dos deployments de Prefect activos, con sus horarios y la actividad de cada uno. |
