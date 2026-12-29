@@ -94,6 +94,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 - Una cuenta de MotherDuck con la base `clear_sky_py` y el schema `raw` cargado por Airbyte. Si todavía no hay datos, primero hay que seguir el [README de airbyte](airbyte/README.md).
 - Para programar el pipeline: Airbyte corriendo en local, con las dos connections creadas y una [Application](airbyte/README.md#application-para-la-api) para usar su API.
 - Para el dashboard: Docker en marcha y un token de MotherDuck.
+- Opcional: `make`, para los [atajos que levantan y verifican los servicios](#levantar-y-verificar-los-servicios).
 
 ## Puesta en marcha
 
@@ -102,16 +103,20 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
    ```bash
    git clone https://github.com/jesusoviedo/clear-sky-analytics.git
    cd clear-sky-analytics
-   cp .env.example .env   # después, completar los valores
+   # crea el .env; después hay que completar los valores
+   cp .env.example .env
    ```
 
 2. Instalar las dependencias y construir los modelos:
 
    ```bash
-   uv sync                              # instala Python 3.14, dbt v2 y Prefect según uv.lock
+   # instala Python 3.14, dbt v2 y Prefect según uv.lock
+   uv sync
    cd clear_sky_py
-   uv run --env-file ../.env dbt deps   # instala los paquetes de dbt; Prefect también los necesita
-   uv run --env-file ../.env dbt build  # construye los modelos y corre todos los tests
+   # instala los paquetes de dbt; Prefect también los necesita
+   uv run --env-file ../.env dbt deps
+   # construye los modelos y corre todos los tests
+   uv run --env-file ../.env dbt build
    ```
 
    Los demás comandos, como verificar la conexión o la frescura de los datos, están en el [README de clear_sky_py](clear_sky_py/README.md#ejecución).
@@ -121,7 +126,8 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 Prefect sincroniza cada fuente con Airbyte en su horario, Open-Meteo cada hora y NeoWs todos los días a las 07:00 de Paraguay, y después de cada sync corre `dbt build`. Desde la raíz, con el `.env` completo y un servidor de Prefect activo:
 
 ```bash
-uv run python orchestration/pipeline.py   # tiene que quedar corriendo en una terminal
+# tiene que quedar corriendo en una terminal
+uv run python orchestration/pipeline.py
 ```
 
 El [README de orchestration](orchestration/README.md) explica cómo levantar el servidor, la configuración, los horarios y qué pasa si algo falla.
@@ -131,19 +137,47 @@ El [README de orchestration](orchestration/README.md) explica cómo levantar el 
 Con los marts ya construidos, desde la raíz:
 
 ```bash
-docker compose -f metabase/docker-compose.yml up -d   # Metabase en http://localhost:3000
+# Metabase en http://localhost:3000
+docker compose -f metabase/docker-compose.yml up -d
 ```
 
 El [README de metabase](metabase/README.md) explica cómo conectarlo a MotherDuck y armar el dashboard.
+
+### Levantar y verificar los servicios
+
+Con las dependencias instaladas, estos comandos desde la raíz juntan los pasos anteriores:
+
+```bash
+# levanta Metabase y el servidor de Prefect, y verifica todo
+make levantar
+# solo verifica, sin cambiar nada
+make verificar
+# atiende los horarios; tiene que quedar corriendo en una terminal
+make pipeline
+# solo los syncs de Airbyte
+make sync
+# dbt sin tests y con tests
+make dbt-run
+make dbt-build
+# flujo completo de una fuente, con make pipeline corriendo
+make flujo-open-meteo
+# detiene Metabase y Prefect, sin borrar datos
+make bajar
+```
+
+`make verificar` revisa los requisitos, el `.env`, Airbyte y sus connections, Prefect, Metabase y MotherDuck, y junto a cada fallo indica cómo corregirlo. El detalle está en el [README de orchestration](orchestration/README.md#levantar-y-verificar-los-servicios).
 
 ### Documentación con linaje de columnas
 
 dbt docs v2 se sirve en `http://127.0.0.1:8580`. Desde `clear_sky_py/`:
 
 ```bash
-uv run --env-file ../.env dbt compile --static-analysis strict --generate-info-schema  # escribe el linaje en target/info_schema/
-uv run --env-file ../.env dbt docs generate --no-compile                               # genera el sitio sin recompilar
-uv run --env-file ../.env dbt docs serve                                               # sirve el sitio; Ctrl+C para detenerlo
+# escribe el linaje en target/info_schema/
+uv run --env-file ../.env dbt compile --static-analysis strict --generate-info-schema
+# genera el sitio sin recompilar
+uv run --env-file ../.env dbt docs generate --no-compile
+# sirve el sitio; Ctrl+C para detenerlo
+uv run --env-file ../.env dbt docs serve
 ```
 
 El `compile` con `--static-analysis strict --generate-info-schema` es necesario: con `dbt build --static-analysis strict` seguido de `dbt docs generate --no-compile`, el sitio queda sin linaje de columnas. El navegador necesita conexión a internet, porque el sitio carga DuckDB-WASM desde un CDN.
@@ -182,7 +216,8 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   ├── package-lock.yml
 │   └── profiles.yml
 ├── orchestration/             # orquestación con Prefect, con su README
-│   └── pipeline.py            # flow de Prefect: sync de Airbyte, dbt build y sus horarios
+│   ├── pipeline.py            # flow de Prefect: sync de Airbyte, dbt build y sus horarios
+│   └── servicios.py           # levanta, verifica y baja los servicios locales
 ├── metabase/                  # Metabase con Docker, con su README
 │   ├── docker-compose.yml     # servicio con el driver de DuckDB
 │   └── queries/               # SQL de cada visualización del dashboard
@@ -190,6 +225,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   ├── img/                   # portada y capturas de dbt docs, Airbyte, Prefect, MotherDuck y Metabase
 │   ├── dbt_build.txt          # salida de dbt build (64 de 64)
 │   └── t7_metabase_dashboard_filtros.pdf   # dashboard con otros filtros
+├── Makefile                   # atajos: make levantar, verificar y bajar
 ├── .env.example               # variables de entorno, sin secretos
 ├── pyproject.toml             # dependencias (uv)
 ├── uv.lock

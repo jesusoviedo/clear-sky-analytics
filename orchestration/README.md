@@ -64,9 +64,12 @@ En Airbyte, las dos connections tienen que estar en modo *Manual*, sin su propio
 Antes de la primera vez hay que instalar las dependencias y los paquetes de dbt, como indica la [puesta en marcha](../README.md#puesta-en-marcha), y tener Airbyte corriendo. Después, desde la raíz del repositorio y con el servidor y el script cada uno en su terminal:
 
 ```bash
-uv run prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api  # una sola vez
-uv run prefect server start                                          # servidor y UI en http://127.0.0.1:4200
-uv run python orchestration/pipeline.py                              # atiende los dos horarios; Ctrl+C para detenerlo
+# una sola vez
+uv run prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api
+# servidor y UI en http://127.0.0.1:4200
+uv run prefect server start
+# atiende los dos horarios; Ctrl+C para detenerlo
+uv run python orchestration/pipeline.py
 ```
 
 Hay que lanzarlo con `uv run`: el script llama al comando `dbt`, y así usa el dbt v2 del proyecto.
@@ -86,6 +89,48 @@ Para actualizar una fuente en el momento, con esos procesos activos:
 ```bash
 uv run prefect deployment run 'actualizar-fuente/neows-diario'
 ```
+
+## Levantar y verificar los servicios
+
+[servicios.py](servicios.py) revisa todo lo que el pipeline necesita. Se usa desde la raíz con el [Makefile](../Makefile), que lista sus comandos con `make`:
+
+| Comando | Qué hace |
+|---|---|
+| `make verificar` | Corre todos los chequeos, sin cambiar nada |
+| `make levantar` | Levanta Metabase y Prefect, y después verifica |
+| `make levantar-metabase`, `make levantar-prefect` | Levantan una sola pieza |
+| `make pipeline` | Corre `pipeline.py`. Tiene que quedar en una terminal |
+| `make bajar` | Detiene Metabase y Prefect, sin borrar datos |
+
+Para probar cada parte del pipeline por separado:
+
+| Comando | Qué hace | Necesita |
+|---|---|---|
+| `make sync` | Sincroniza las dos fuentes con Airbyte, sin dbt | Airbyte y el servidor de Prefect |
+| `make sync-open-meteo`, `make sync-neows` | Sincroniza una sola fuente | Airbyte y el servidor de Prefect |
+| `make dbt-run` | Construye los modelos, sin tests | MotherDuck |
+| `make dbt-build` | Construye los modelos y corre los tests | MotherDuck |
+| `make flujo-open-meteo`, `make flujo-neows` | Corre el flujo completo, sync y `dbt build`, y sigue la corrida | `make pipeline` en otra terminal |
+
+Estos comandos trabajan sobre los datos reales: cada sync agrega filas en `raw` y dbt reconstruye los modelos. `make sync` y los de dbt no pasan por la cola del pipeline (`limit=1`), así que conviene no lanzarlos cuando empieza la hora.
+
+Cada chequeo termina en `ok`, `falla`, `aviso` u `omitido` (depende de otro que falló), y los fallos indican cómo corregirlos. Si alguno falla, el comando termina con error. Las credenciales, los tokens y los ids del `.env` no se muestran.
+
+| Chequeo | Qué revisa |
+|---|---|
+| Requisitos | `abctl` instalado y Docker en marcha |
+| `.env` | Que estén las variables obligatorias |
+| Airbyte | Que responda, acepte las credenciales y tenga las dos connections activas y en *Manual*. No dispara syncs |
+| Prefect | `PREFECT_API_URL` configurada y el servidor respondiendo |
+| Pipeline | Los dos deployments en `READY`. Si no, es un `aviso`: falta `make pipeline` |
+| Metabase | Que responda en http://localhost:3000 |
+| MotherDuck | Que `dbt debug` pueda conectarse |
+
+Antes de `make bajar` hay que detener `make pipeline` con Ctrl+C, para no cortar una corrida en curso.
+
+`make levantar-prefect` deja el servidor en segundo plano, y `make bajar` solo puede detener un servidor iniciado así. Uno lanzado con `prefect server start` en una terminal se detiene con Ctrl+C.
+
+El script no arranca ni detiene Airbyte, porque su instalación puede tener connections de otros proyectos; ver el [README de airbyte](../airbyte/README.md#instalar-con-abctl).
 
 ## Una corrida completa
 

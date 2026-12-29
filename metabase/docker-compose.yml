@@ -10,6 +10,14 @@ services:
       MB_DB_FILE: /home/metabase/data/metabase.db
     volumes:
       - metabase-data:/home/metabase/data
+    # Metabase tarda en arrancar: los fallos del período inicial no cuentan
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+      start_interval: 3s
     restart: unless-stopped
 
 volumes:

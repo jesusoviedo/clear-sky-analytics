@@ -9,13 +9,23 @@ Hace falta Docker en marcha y, según la [guía oficial](https://docs.airbyte.co
 El recurso principal para instalarlo en WSL, paso a paso, es este post: **[Instalar Airbyte en WSL](https://medium.com/@j92riquelme/instalar-airbyte-en-wsl-3f2f496188dc)**. Los comandos mínimos son:
 
 ```bash
-curl -LsfS https://get.airbyte.com | bash -   # instala abctl (Linux y macOS)
-abctl local install                           # instala Airbyte; con menos de 4 CPU, agregar --low-resource-mode
-abctl local credentials                       # muestra el email y la contraseña para entrar
-abctl local status                            # verifica que esté corriendo
+# instala abctl (Linux y macOS)
+curl -LsfS https://get.airbyte.com | bash -
+# instala Airbyte; con menos de 4 CPU, agregar --low-resource-mode
+abctl local install
+# muestra el email y la contraseña para entrar
+abctl local credentials
+# verifica que esté corriendo
+abctl local status
 ```
 
 La interfaz queda en http://localhost:8000.
+
+Airbyte corre dentro de un contenedor de Docker. Si está instalado pero la interfaz no responde, se lo vuelve a arrancar así y se espera unos minutos:
+
+```bash
+docker start airbyte-abctl-control-plane
+```
 
 ## Fuentes
 

@@ -13,11 +13,16 @@ El perfil `clear_sky_py` está en [profiles.yml](profiles.yml). Usa el adaptador
 Desde esta carpeta:
 
 ```bash
-uv run --env-file ../.env dbt debug             # verifica la conexión a MotherDuck
-uv run --env-file ../.env dbt deps              # instala dbt_expectations y su dependencia dbt_date
-uv run --env-file ../.env dbt parse             # valida el proyecto dbt
-uv run --env-file ../.env dbt source freshness  # frescura de las tablas raw
-uv run --env-file ../.env dbt build             # construye los modelos y corre todos los tests
+# verifica la conexión a MotherDuck
+uv run --env-file ../.env dbt debug
+# instala dbt_expectations y su dependencia dbt_date
+uv run --env-file ../.env dbt deps
+# valida el proyecto dbt
+uv run --env-file ../.env dbt parse
+# frescura de las tablas raw
+uv run --env-file ../.env dbt source freshness
+# construye los modelos y corre todos los tests
+uv run --env-file ../.env dbt build
 ```
 
 Para generar y ver la documentación con linaje de columnas, seguí la sección [Documentación con linaje de columnas](../README.md#documentación-con-linaje-de-columnas) del README principal.

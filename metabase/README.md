@@ -11,11 +11,15 @@ La versión está fija en `0.65.10-duckdb2.0.1.0`: Metabase 0.65.10 con el drive
 Hace falta Docker en marcha. Desde esta carpeta:
 
 ```bash
-docker compose up -d   # levanta Metabase en segundo plano; la primera vez descarga la imagen
-docker compose down    # lo baja sin borrar los datos
+# levanta Metabase en segundo plano; la primera vez descarga la imagen
+docker compose up -d
+# lo baja sin borrar los datos
+docker compose down
 ```
 
 La interfaz queda en http://localhost:3000. La primera vez pide crear el usuario administrador.
+
+Desde la raíz del repositorio también se puede usar `make levantar-metabase`. El healthcheck de `docker-compose.yml` consulta `/api/health`, así que `docker ps` muestra el contenedor como `healthy` cuando Metabase ya responde. Los demás comandos están en el [README de orchestration](../orchestration/README.md#levantar-y-verificar-los-servicios).
 
 Los usuarios, las preguntas y los dashboards se guardan en el volumen `metabase-data`, así que sobreviven a un `down`. Con `docker compose down -v` se borran.
 
