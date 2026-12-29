@@ -148,6 +148,20 @@ uv run --env-file ../.env dbt docs serve                                        
 
 El `compile` con `--static-analysis strict --generate-info-schema` es necesario: con `dbt build --static-analysis strict` seguido de `dbt docs generate --no-compile`, el sitio queda sin linaje de columnas. El navegador necesita conexión a internet, porque el sitio carga DuckDB-WASM desde un CDN.
 
+## Documentación por componente
+
+| Componente | Tecnología | Qué explica su README |
+|---|---|---|
+| [airbyte/](airbyte/README.md) | Airbyte | Instalación, conectores, destino y connections |
+| [clear_sky_py/](clear_sky_py/README.md) | dbt y MotherDuck | Conexión, comandos, macros y tests |
+| [models/staging/](clear_sky_py/models/staging/README.md) | dbt | Fuentes crudas y cómo se ordenan |
+| [models/intermediate/](clear_sky_py/models/intermediate/README.md) | dbt | Versiones de los asteroides y serie de horas |
+| [models/marts/](clear_sky_py/models/marts/README.md) | dbt | Star Schema, reglas de negocio y limitaciones |
+| [orchestration/](orchestration/README.md) | Prefect | Flow, horarios, reintentos y capturas |
+| [metabase/](metabase/README.md) | Metabase | Conexión, dashboard y capturas |
+| [metabase/queries/](metabase/queries/README.md) | SQL | Las consultas del dashboard |
+| [docs/](docs/README.md) | — | Índice de las capturas y evidencias |
+
 ## Estructura de carpetas
 
 ```text
