@@ -10,6 +10,16 @@ Acá se programa el pipeline. [pipeline.py](pipeline.py) sincroniza cada fuente 
 2. **`esperar_sync`** consulta ese job hasta que termina, por defecto cada 30 segundos. Si queda en `incomplete`, sigue esperando: falló un intento, pero Airbyte todavía puede reintentar.
 3. **`construir_dbt`** corre `dbt build` sobre [clear_sky_py](../clear_sky_py/README.md): todos los modelos y todos los tests. La salida queda en los logs de Prefect.
 
+### Reintentos
+
+Cada task se reintenta según cómo puede fallar, con una pausa de 60 segundos:
+
+| Task | Reintentos | Cuándo |
+|---|---|---|
+| `disparar_sync` | 2 | Solo si no pudo conectarse con Airbyte. Así el pedido no llegó y el sync no se duplica |
+| `esperar_sync` | 2 | Ante un error HTTP. Vuelve a consultar el mismo job |
+| `construir_dbt` | 1 | Ante cualquier fallo, por ejemplo un corte momentáneo con MotherDuck. Reconstruir las tablas no duplica datos |
+
 ## Horarios
 
 Cada fuente tiene su deployment, porque sus datos cambian a ritmos distintos:
@@ -113,11 +123,11 @@ Airbyte los muestra como «manually started» porque los inicia Prefect por la A
 
 ## Si algo falla
 
-La corrida queda como fallida en Prefect y las siguientes continúan en su horario.
+Si los [reintentos](#reintentos) no alcanzan, la corrida queda como fallida en Prefect y las siguientes continúan en su horario.
 
 | Qué pasó | Error en los logs | ¿Corre dbt? |
 |---|---|---|
-| Airbyte está apagado o no responde | `ConnectError` o `ReadTimeout` | No |
+| Airbyte está apagado o no responde | `ConnectError`, `ConnectTimeout` o `ReadTimeout` | No |
 | Airbyte rechaza el pedido o responde con error | `HTTPStatusError` | No |
 | El sync termina en `failed` o `cancelled` | `RuntimeError` | No |
 | El sync supera su tiempo máximo | `TimeoutError` | No. Airbyte puede terminarlo igual, y esos datos los toma el siguiente `dbt build` |

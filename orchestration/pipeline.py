@@ -46,7 +46,48 @@ def obtener_token():
     return respuesta.json()["access_token"]
 
 
-@task
+def fallo_al_conectar(tarea, corrida, estado):
+    """Indica si una task falló porque no pudo conectarse con Airbyte.
+
+    Sirve para reintentar el disparo del sync sin duplicarlo: con cualquier otro error, como un
+    ReadTimeout, el pedido pudo haber llegado.
+
+    Args:
+        tarea (prefect.Task): task que falló.
+        corrida (prefect.client.schemas.TaskRun): corrida de la task.
+        estado (prefect.State): estado final de la corrida.
+
+    Returns:
+        bool: True si el pedido no llegó a Airbyte.
+    """
+    try:
+        estado.result()
+    except (httpx.ConnectError, httpx.ConnectTimeout):
+        return True
+    except Exception:
+        return False
+
+
+def fallo_http(tarea, corrida, estado):
+    """Indica si una task falló por un error al hablar con la API de Airbyte.
+
+    Args:
+        tarea (prefect.Task): task que falló.
+        corrida (prefect.client.schemas.TaskRun): corrida de la task.
+        estado (prefect.State): estado final de la corrida.
+
+    Returns:
+        bool: True si falló la conexión o Airbyte respondió con error.
+    """
+    try:
+        estado.result()
+    except httpx.HTTPError:
+        return True
+    except Exception:
+        return False
+
+
+@task(retries=2, retry_delay_seconds=60, retry_condition_fn=fallo_al_conectar)
 def disparar_sync(connection_id):
     """Dispara el sync de una connection de Airbyte.
 
@@ -70,7 +111,7 @@ def disparar_sync(connection_id):
     return job_id
 
 
-@task
+@task(retries=2, retry_delay_seconds=60, retry_condition_fn=fallo_http)
 def esperar_sync(job_id):
     """Consulta un job de Airbyte hasta que termina.
 
@@ -107,7 +148,7 @@ def esperar_sync(job_id):
         time.sleep(SEGUNDOS_ENTRE_CONSULTAS)
 
 
-@task
+@task(retries=1, retry_delay_seconds=60)
 def construir_dbt():
     """Corre dbt build: construye todos los modelos y ejecuta los tests.
 
