@@ -3,7 +3,7 @@ SERVICIOS := uv run python orchestration/servicios.py
 DBT := cd clear_sky_py && uv run --env-file ../.env dbt
 
 .PHONY: ayuda uv verificar levantar levantar-metabase levantar-prefect pipeline bajar \
-	sync sync-open-meteo sync-neows dbt-run dbt-build flujo-open-meteo flujo-neows
+	sync sync-open-meteo sync-neows dbt-run dbt-build dbt-freshness test flujo-open-meteo flujo-neows
 
 ## Lista los comandos
 ayuda:
@@ -57,6 +57,14 @@ dbt-run: uv
 ## Construye los modelos de dbt y corre los tests
 dbt-build: uv
 	$(DBT) build
+
+## Muestra cuándo se cargó por última vez cada fuente
+dbt-freshness: uv
+	$(DBT) source freshness
+
+## Corre los tests de Python, sin tocar los servicios
+test: uv
+	uv run pytest
 
 ## Corre el flujo de Open-Meteo: sync y dbt build (necesita make pipeline)
 flujo-open-meteo: uv

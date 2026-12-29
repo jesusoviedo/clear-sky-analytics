@@ -25,6 +25,8 @@ uv run --env-file ../.env dbt source freshness
 uv run --env-file ../.env dbt build
 ```
 
+Desde la raíz del repositorio, la frescura también se consulta con `make dbt-freshness`, y `make verificar` la incluye en sus [chequeos](../orchestration/README.md#levantar-y-verificar-los-servicios).
+
 Para generar y ver la documentación con linaje de columnas, seguí la sección [Documentación con linaje de columnas](../README.md#documentación-con-linaje-de-columnas) del README principal.
 
 ## Capas

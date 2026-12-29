@@ -125,12 +125,28 @@ Cada chequeo termina en `ok`, `falla`, `aviso` u `omitido` (depende de otro que 
 | Pipeline | Los dos deployments en `READY`. Si no, es un `aviso`: falta `make pipeline` |
 | Metabase | Que responda en http://localhost:3000 |
 | MotherDuck | Que `dbt debug` pueda conectarse |
+| Frescura | Que cada fuente de `raw` tenga cargas recientes, con `dbt source freshness` |
+
+Los límites de la frescura son los de [_sources.yml](../clear_sky_py/models/staging/_sources.yml):
+
+| Fuente | `aviso` si la última carga tiene más de | `falla` si tiene más de |
+|---|---|---|
+| Open-Meteo | 6 horas | 48 horas |
+| NASA NeoWs | 30 horas | 72 horas |
 
 Antes de `make bajar` hay que detener `make pipeline` con Ctrl+C, para no cortar una corrida en curso.
 
 `make levantar-prefect` deja el servidor en segundo plano, y `make bajar` solo puede detener un servidor iniciado así. Uno lanzado con `prefect server start` en una terminal se detiene con Ctrl+C.
 
 El script no arranca ni detiene Airbyte, porque su instalación puede tener connections de otros proyectos; ver el [README de airbyte](../airbyte/README.md#instalar-con-abctl).
+
+## Tests
+
+Los tests de [tests/](tests/) prueban con pytest qué errores reintenta `pipeline.py`, cómo termina la espera de un sync y los chequeos de `servicios.py`. Las respuestas de Airbyte, Prefect y dbt se simulan, y [conftest.py](tests/conftest.py) reemplaza las variables del `.env` por valores falsos y corta las llamadas HTTP y los comandos que un test no simule, así que se pueden correr sin servicios levantados. Desde la raíz:
+
+```bash
+make test
+```
 
 ## Una corrida completa
 

@@ -161,11 +161,15 @@ make dbt-run
 make dbt-build
 # flujo completo de una fuente, con make pipeline corriendo
 make flujo-open-meteo
+# cuándo se cargó cada fuente por última vez
+make dbt-freshness
+# tests de Python, sin tocar los servicios
+make test
 # detiene Metabase y Prefect, sin borrar datos
 make bajar
 ```
 
-`make verificar` revisa los requisitos, el `.env`, Airbyte y sus connections, Prefect, Metabase y MotherDuck, y junto a cada fallo indica cómo corregirlo. El detalle está en el [README de orchestration](orchestration/README.md#levantar-y-verificar-los-servicios).
+`make verificar` revisa los requisitos, el `.env`, Airbyte y sus connections, Prefect, Metabase, MotherDuck y la frescura de los datos, y junto a cada fallo indica cómo corregirlo. El detalle está en el [README de orchestration](orchestration/README.md#levantar-y-verificar-los-servicios).
 
 ### Documentación con linaje de columnas
 
@@ -217,7 +221,8 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   └── profiles.yml
 ├── orchestration/             # orquestación con Prefect, con su README
 │   ├── pipeline.py            # flow de Prefect: sync de Airbyte, dbt build y sus horarios
-│   └── servicios.py           # levanta, verifica y baja los servicios locales
+│   ├── servicios.py           # levanta, verifica y baja los servicios locales
+│   └── tests/                 # tests de Python con pytest
 ├── metabase/                  # Metabase con Docker, con su README
 │   ├── docker-compose.yml     # servicio con el driver de DuckDB
 │   └── queries/               # SQL de cada visualización del dashboard
@@ -282,6 +287,12 @@ Las capturas de Airbyte y Prefect están en el [README de orchestration](orchest
 ## Próximos pasos
 
 - Mirar el clima de toda la noche y no solo la hora del acercamiento, agrupando por ciudad y `fecha_noche`. El Star Schema ya lo permite sin cambios.
+- Avisar cuando falla una corrida, por correo o mensaje. Hoy hay que entrar a Prefect para enterarse.
+- Ejecutar Airbyte y Prefect en un servidor o en la nube. Con el equipo apagado no se carga nada.
+- Separar los entornos `dev` y `prod` en dbt. Hoy, probar un cambio reconstruye las mismas tablas que lee el dashboard.
+- Hacer incrementales los hechos. Hoy los marts se reconstruyen enteros en cada corrida.
+- Sumar CI con GitHub Actions. Hoy ningún control corre solo en cada push.
+- Formatear el código Python con ruff. Hoy el estilo se revisa a mano.
 
 ## Créditos y fuentes de datos
 

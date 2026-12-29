@@ -3,6 +3,7 @@
 Se usa desde la raíz a través del Makefile: make verificar, make levantar y make bajar.
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -28,6 +29,10 @@ VARIABLES_OBLIGATORIAS = (
     "AIRBYTE_CONN_OPEN_METEO",
 )
 DEPLOYMENTS = ("open-meteo-cada-hora", "neows-diario")
+FUENTES_RAW = {
+    "om_obtener_prediccion": ("Datos Open-Meteo", "make sync-open-meteo"),
+    "neo_obtener_lista_asteroide": ("Datos NASA NeoWs", "make sync-neows"),
+}
 
 
 class Informe:
@@ -121,6 +126,20 @@ def describir_error(error):
     if isinstance(error, httpx.HTTPStatusError):
         return f"HTTP {error.response.status_code}"
     return type(error).__name__
+
+
+def describir_duracion(segundos):
+    """Escribe una duración en minutos u horas.
+
+    Args:
+        segundos (float): duración.
+
+    Returns:
+        str: por ejemplo "25 min" o "6 h".
+    """
+    if segundos < 3600:
+        return f"{int(segundos // 60)} min"
+    return f"{int(segundos // 3600)} h"
 
 
 def borrar_pid_viejo():
@@ -317,21 +336,60 @@ def verificar_motherduck(informe, faltan):
     Args:
         informe (Informe): informe donde anotar los resultados.
         faltan (set): variables obligatorias que faltan en el .env.
+
+    Returns:
+        bool: True si la conexión funciona.
     """
     if "MOTHERDUCK_TOKEN" in faltan:
-        informe.agregar("omitido", "MotherDuck", "falta MOTHERDUCK_TOKEN")
-        return
+        return informe.agregar("omitido", "MotherDuck", "falta MOTHERDUCK_TOKEN")
 
     resultado = ejecutar(str(BINARIOS / "dbt"), "debug", cwd=RAIZ / "clear_sky_py")
     if resultado.returncode == 0:
-        informe.agregar("ok", "MotherDuck", "dbt debug sin errores")
-    else:
+        return informe.agregar("ok", "MotherDuck", "dbt debug sin errores")
+    return informe.agregar(
+        "falla",
+        "MotherDuck",
+        "dbt debug falló",
+        "Ver el detalle: cd clear_sky_py && uv run --env-file ../.env dbt debug",
+    )
+
+
+def verificar_frescura(informe):
+    """Chequea que las fuentes crudas tengan cargas recientes, con dbt source freshness.
+
+    Los límites de aviso y de falla son los que declara _sources.yml.
+
+    Args:
+        informe (Informe): informe donde anotar los resultados.
+    """
+    proyecto = RAIZ / "clear_sky_py"
+    archivo = proyecto / "target" / "sources.json"
+    # Sin borrarlo, un dbt que falle al arrancar dejaría leer el resultado anterior
+    archivo.unlink(missing_ok=True)
+    ejecutar(str(BINARIOS / "dbt"), "source", "freshness", cwd=proyecto)
+
+    try:
+        resultados = json.loads(archivo.read_text())["results"]
+    except (FileNotFoundError, ValueError, KeyError):
         informe.agregar(
             "falla",
-            "MotherDuck",
-            "dbt debug falló",
-            "Ver el detalle: cd clear_sky_py && uv run --env-file ../.env dbt debug",
+            "Frescura",
+            "dbt source freshness no dio resultados",
+            "Ver el detalle: make dbt-freshness",
         )
+        return
+
+    estados = {"pass": "ok", "warn": "aviso"}
+    cargas = {r["unique_id"].split(".")[-1]: r for r in resultados}
+    for tabla, (nombre, comando) in FUENTES_RAW.items():
+        carga = cargas.get(tabla, {})
+        estado = estados.get(carga.get("status", "").lower(), "falla")
+        segundos = carga.get("max_loaded_at_time_ago_in_s")
+        if segundos is None:
+            detalle = "no se pudo saber cuándo fue la última carga"
+        else:
+            detalle = f"última carga hace {describir_duracion(segundos)}"
+        informe.agregar(estado, nombre, detalle, "" if estado == "ok" else comando)
 
 
 def verificar():
@@ -346,7 +404,10 @@ def verificar():
     verificar_airbyte(informe, faltan)
     verificar_prefect(informe)
     verificar_metabase(informe)
-    verificar_motherduck(informe, faltan)
+    if verificar_motherduck(informe, faltan):
+        verificar_frescura(informe)
+    else:
+        informe.agregar("omitido", "Frescura", "no hay conexión a MotherDuck")
     return int(informe.hubo_fallos)
 
 
