@@ -1,6 +1,6 @@
 # Documentación
 
-Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/`: las de dbt y MotherDuck se muestran en el [README principal](../README.md) y las de Airbyte y Prefect, en el [README de orchestration](../orchestration/README.md). [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
+Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/`: las de dbt y MotherDuck se muestran en el [README principal](../README.md) y las de Airbyte y Prefect, en el [README de orchestration](../orchestration/README.md), y las del dashboard, en el [README de metabase](../metabase/README.md#capturas). [t7_metabase_dashboard_filtros.pdf](t7_metabase_dashboard_filtros.pdf) es el dashboard de Metabase exportado con otros valores en los filtros, y [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
 
 | Imagen | Qué muestra |
 |---|---|
@@ -14,6 +14,8 @@ Esta carpeta reúne el material visual del repositorio y la evidencia de las cor
 | [t7_airbyte_timeline_neows.png](img/t7_airbyte_timeline_neows.png) | El sync de NASA NeoWs de las 07:00, disparado por Prefect y terminado con éxito. |
 | [t7_airbyte_timeline_open_meteo.png](img/t7_airbyte_timeline_open_meteo.png) | Los syncs de Open-Meteo, uno por hora, disparados por Prefect y terminados con éxito. |
 | [t7_env.png](img/t7_env.png) | El `.env` con todas las variables del pipeline y los valores sensibles tapados. |
+| [t7_metabase_dashboard_1.png](img/t7_metabase_dashboard_1.png) | La parte superior del dashboard de Metabase: acercamientos observables, peligrosidad y nubosidad por hora (tarea 7, punto 5). |
+| [t7_metabase_dashboard_2.png](img/t7_metabase_dashboard_2.png) | La parte inferior: horas despejadas por noche y detalle de los acercamientos (tarea 7, punto 5). |
 | [t7_motherduck_schemas.png](img/t7_motherduck_schemas.png) | Las tablas y vistas de cada schema en MotherDuck, con los nueve modelos de dbt (tarea 7, punto 2). |
 | [t7_prefect_dashboard.png](img/t7_prefect_dashboard.png) | El dashboard de Prefect, antes de la prueba de fallo: 20 corridas en el día y 0 fallidas. |
 | [t7_prefect_deployments.png](img/t7_prefect_deployments.png) | Los dos deployments de Prefect activos, con sus horarios y la actividad de cada uno. |

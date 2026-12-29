@@ -51,6 +51,8 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 
 **Orquestación: que todo corra solo.** El flow de [pipeline.py](orchestration/pipeline.py) sincroniza una fuente con Airbyte, espera a que termine y corre `dbt build`, con un horario para cada fuente. Es la tarea 7 (T7.2 y T7.3), el paso que ya preveía el diseño de la tarea 4. El detalle está en el [README de orchestration](orchestration/README.md).
 
+**Dashboard: ver la respuesta.** En Metabase, el dashboard «Observación de asteroides» lee los marts y muestra cuántos acercamientos se pueden observar, desde qué ciudad y en qué noches conviene salir, con filtros de noche y ciudad (T7.4 y T7.5). El SQL de cada visualización y las capturas están en el [README de metabase](metabase/README.md).
+
 **Documentación: el mapa del pipeline.** Los nueve modelos y todas sus columnas están descritos en los `.yml` (T6.5). dbt docs dibuja con eso el DAG y el linaje de columnas. Las capturas están más abajo (T5.6 y T6.6).
 
 <details>
@@ -81,8 +83,8 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | T7.1 | Airbyte: connections a MotherDuck funcionando. El enunciado pide MySQL como fuente; con el visto bueno del profesor, se usan las dos APIs de la tarea 3, Open-Meteo y NASA NeoWs. [README de airbyte](airbyte/README.md), [open_meteo.yaml](airbyte/connectors/open_meteo.yaml), [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml), [t7_airbyte_connections_manual.png](docs/img/t7_airbyte_connections_manual.png), [t7_airbyte_timeline_neows.png](docs/img/t7_airbyte_timeline_neows.png), [t7_airbyte_timeline_open_meteo.png](docs/img/t7_airbyte_timeline_open_meteo.png) |
 | T7.2 | dbt: modelos en `main_staging` y `main_marts` ejecutándose. Acá son los schemas `staging` y `marts`, por la macro [generate_schema_name.sql](clear_sky_py/macros/generate_schema_name.sql); se mantuvieron así porque vienen del diseño de las tareas 4 a 6. [clear_sky_py/](clear_sky_py/README.md), [t7_prefect_logs_dbt.png](docs/img/t7_prefect_logs_dbt.png), [dbt_build.txt](docs/dbt_build.txt), [t7_motherduck_schemas.png](docs/img/t7_motherduck_schemas.png) (ver «Capturas») |
 | T7.3 | Prefect: pipeline completo, con el `.env` configurado. [pipeline.py](orchestration/pipeline.py), [.env.example](.env.example), [README de orchestration](orchestration/README.md), [t7_env.png](docs/img/t7_env.png) |
-| T7.4 | [Metabase](metabase/README.md): dashboard con al menos 5 visualizaciones y 2 filtros. **Pendiente** |
-| T7.5 | Capturas de Prefect con una ejecución exitosa: [t7_prefect_flow_run.png](docs/img/t7_prefect_flow_run.png), [t7_prefect_deployments.png](docs/img/t7_prefect_deployments.png), [t7_prefect_serve.png](docs/img/t7_prefect_serve.png), [t7_prefect_runs.png](docs/img/t7_prefect_runs.png), [t7_prefect_dashboard.png](docs/img/t7_prefect_dashboard.png) (dashboard de Prefect). **Pendiente:** la captura del dashboard de Metabase |
+| T7.4 | [Metabase](metabase/README.md): dashboard con 5 visualizaciones y 2 filtros. [docker-compose.yml](metabase/docker-compose.yml), [queries/](metabase/queries/README.md) |
+| T7.5 | Capturas de Prefect con una ejecución exitosa: [t7_prefect_flow_run.png](docs/img/t7_prefect_flow_run.png), [t7_prefect_deployments.png](docs/img/t7_prefect_deployments.png), [t7_prefect_serve.png](docs/img/t7_prefect_serve.png), [t7_prefect_runs.png](docs/img/t7_prefect_runs.png), [t7_prefect_dashboard.png](docs/img/t7_prefect_dashboard.png) (dashboard de Prefect). Dashboard de Metabase: [t7_metabase_dashboard_1.png](docs/img/t7_metabase_dashboard_1.png), [t7_metabase_dashboard_2.png](docs/img/t7_metabase_dashboard_2.png), y con otros filtros, [t7_metabase_dashboard_filtros.pdf](docs/t7_metabase_dashboard_filtros.pdf) |
 </details>
 
 ## Requisitos
@@ -91,6 +93,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 - [uv](https://docs.astral.sh/uv/), que instala dbt v2 (`dbt~=2.0.20` en `pyproject.toml`) y Prefect.
 - Una cuenta de MotherDuck con la base `clear_sky_py` y el schema `raw` cargado por Airbyte. Si todavía no hay datos, primero hay que seguir el [README de airbyte](airbyte/README.md).
 - Para programar el pipeline: Airbyte corriendo en local, con las dos connections creadas y una [Application](airbyte/README.md#application-para-la-api) para usar su API.
+- Para el dashboard: Docker en marcha y un token de MotherDuck.
 
 ## Puesta en marcha
 
@@ -122,6 +125,16 @@ uv run python orchestration/pipeline.py   # tiene que quedar corriendo en una te
 ```
 
 El [README de orchestration](orchestration/README.md) explica cómo levantar el servidor, la configuración, los horarios y qué pasa si algo falla.
+
+### Dashboard con Metabase
+
+Con los marts ya construidos, desde la raíz:
+
+```bash
+docker compose -f metabase/docker-compose.yml up -d   # Metabase en http://localhost:3000
+```
+
+El [README de metabase](metabase/README.md) explica cómo conectarlo a MotherDuck y armar el dashboard.
 
 ### Documentación con linaje de columnas
 
@@ -160,8 +173,9 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   ├── docker-compose.yml     # servicio con el driver de DuckDB
 │   └── queries/               # SQL de cada visualización del dashboard
 ├── docs/                      # evidencia del proyecto, con su README
-│   ├── img/                   # portada y capturas de dbt docs, Airbyte, Prefect y MotherDuck
-│   └── dbt_build.txt          # salida de dbt build (64 de 64)
+│   ├── img/                   # portada y capturas de dbt docs, Airbyte, Prefect, MotherDuck y Metabase
+│   ├── dbt_build.txt          # salida de dbt build (64 de 64)
+│   └── t7_metabase_dashboard_filtros.pdf   # dashboard con otros filtros
 ├── .env.example               # variables de entorno, sin secretos
 ├── pyproject.toml             # dependencias (uv)
 ├── uv.lock
@@ -213,11 +227,10 @@ Los nueve modelos están en los schemas `staging`, `intermediate` y `marts`; `st
 
 ![Consulta en MotherDuck con las tablas y vistas de cada schema](docs/img/t7_motherduck_schemas.png)
 
-Las capturas de Airbyte y Prefect están en el [README de orchestration](orchestration/README.md), y la lista de todas las imágenes, en el [README de docs](docs/README.md).
+Las capturas de Airbyte y Prefect están en el [README de orchestration](orchestration/README.md), las del dashboard en el [README de metabase](metabase/README.md#capturas), y la lista de todas las imágenes, en el [README de docs](docs/README.md).
 
 ## Próximos pasos
 
-- Construir el dashboard en Metabase (T7.4), como prevé el diseño de la tarea 4.
 - Mirar el clima de toda la noche y no solo la hora del acercamiento, agrupando por ciudad y `fecha_noche`. El Star Schema ya lo permite sin cambios.
 
 ## Créditos y fuentes de datos
