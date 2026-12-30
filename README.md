@@ -27,7 +27,7 @@ Los schemas `staging` y `marts` equivalen a `main_staging` y `main_marts`, los n
 
 ## Recorrido por el repositorio
 
-Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada punto de las tareas 5, 6 y 7. Si preferís los checklists, están al final, plegados: uno para las tareas 5 y 6 y otro para la 7. Las tareas 3 (carga con Airbyte) y 4 (diseño del modelo) se entregaron como documentos aparte, que no están en el repositorio; donde se las menciona, el texto explica lo necesario.
+Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada punto de las tareas 5, 6 y 7. Si preferís los checklists, están al final, plegados: uno por cada tarea. Las tareas 3 (carga con Airbyte) y 4 (diseño del modelo) se entregaron como documentos aparte, que no están en el repositorio; donde se las menciona, el texto explica lo necesario.
 
 **Extracción y carga: de las APIs a MotherDuck.** Los dos conectores de Airbyte están exportados como YAML: [open_meteo.yaml](airbyte/connectors/open_meteo.yaml) hace un pedido por ciudad y [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml) trae un registro por asteroide y quita los campos donde NASA repite la API key. Vienen de la tarea 3 y son el punto de partida de las tareas 5, 6 y 7 (T7.1). El [README de airbyte](airbyte/README.md) explica cómo instalar Airbyte, importar los conectores y crear el destino y las connections.
 
@@ -51,7 +51,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 **Documentación: el mapa del pipeline.** Los nueve modelos y todas sus columnas están descritos en los `.yml` (T6.5). dbt docs dibuja con eso el DAG y el linaje de columnas. Las capturas están más abajo (T5.6 y T6.6).
 
 <details>
-<summary>Checklist de consignas (T5.1–T6.6)</summary>
+<summary>Checklist de consignas de la tarea 5 (T5.1–T5.6)</summary>
 
 | Consigna | Archivo |
 |---|---|
@@ -61,6 +61,13 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | T5.4 | Star Schema: [dim_ciudad.sql](clear_sky_py/models/marts/dim_ciudad.sql), [dim_fecha.sql](clear_sky_py/models/marts/dim_fecha.sql), [dim_asteroide.sql](clear_sky_py/models/marts/dim_asteroide.sql), [fct_pronostico_por_ciudad.sql](clear_sky_py/models/marts/fct_pronostico_por_ciudad.sql), [fct_acercamiento_asteroide.sql](clear_sky_py/models/marts/fct_acercamiento_asteroide.sql) |
 | T5.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml) |
 | T5.6 | [t5_6_dag_neows.png](docs/img/t5_6_dag_neows.png), [t5_6_dag_open_meteo.png](docs/img/t5_6_dag_open_meteo.png) (ver «Capturas») |
+</details>
+
+<details>
+<summary>Checklist de consignas de la tarea 6 (T6.1–T6.6)</summary>
+
+| Consigna | Archivo |
+|---|---|
 | T6.1 | [packages.yml](clear_sky_py/packages.yml) y [package-lock.yml](clear_sky_py/package-lock.yml) (`dbt_expectations` 0.10.10, instalado con `dbt deps`) |
 | T6.2 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
 | T6.3 | 4 tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml): `expect_table_row_count_to_equal` (`dim_ciudad`), `expect_column_values_to_be_between` (`dim_fecha.hora_utc` y `fct_pronostico_por_ciudad.nubosidad_pct`), `expect_column_values_to_be_of_type` (`dim_fecha.id_fecha`) |
