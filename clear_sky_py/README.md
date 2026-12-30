@@ -35,6 +35,54 @@ Para generar y ver la documentación con linaje de columnas, seguí la sección 
 - [intermediate](models/intermediate/README.md): versiones SCD 2 de los asteroides y horas UTC para `dim_fecha`.
 - [marts](models/marts/README.md): Star Schema (`dim_`, `fct_`).
 
+Cada flecha es un `ref()` o un `source()`:
+
+```mermaid
+flowchart LR
+    subgraph raw
+        om[("om_obtener_prediccion")]
+        neo[("neo_obtener_lista_asteroide")]
+    end
+    subgraph staging
+        stg_om["stg_open_meteo__prediccion"]
+        stg_neo["stg_nasa_neows__acercamiento_asteroide"]
+    end
+    subgraph intermediate
+        horas["int_horas_utc"]
+        versiones["int_asteroide_versiones"]
+    end
+    subgraph marts
+        ciudad["dim_ciudad"]
+        pronostico["fct_pronostico_por_ciudad"]
+        fecha["dim_fecha"]
+        asteroide["dim_asteroide"]
+        acercamiento["fct_acercamiento_asteroide"]
+    end
+
+    om --> stg_om
+    neo --> stg_neo
+    stg_om --> horas
+    stg_neo --> horas
+    stg_neo --> versiones
+    stg_om --> ciudad
+    stg_om --> pronostico
+    horas --> fecha
+    versiones --> asteroide
+    asteroide --> acercamiento
+    stg_neo --> acercamiento
+
+    classDef fuente fill:#e8edfa,stroke:#5b6b9e,color:#10204a
+    classDef stg fill:#c7d3f0,stroke:#5b6b9e,color:#10204a
+    classDef inter fill:#2b4084,stroke:#8fa3da,color:#ffffff
+    classDef mart fill:#ffcf87,stroke:#b8863f,color:#10204a
+    class om,neo fuente
+    class stg_om,stg_neo stg
+    class horas,versiones inter
+    class ciudad,pronostico,fecha,asteroide,acercamiento mart
+```
+
+Los dos hechos se unen a `dim_fecha` por `id_fecha`, que cada uno calcula con la macro `id_fecha`, sin un `ref()` hacia la dimensión.
+
 ## Consulta del caso de uso
 
 [acercamientos_observables.sql](analyses/acercamientos_observables.sql) responde la pregunta del proyecto: qué acercamientos de los próximos 7 días caen de noche, con cielo despejado, y desde qué ciudad. Está en `analyses/`, así que `dbt build` no la ejecuta. Para ver el resultado:

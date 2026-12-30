@@ -12,12 +12,7 @@ Para responderla hacen falta dos fuentes que no se conocen entre sí. **NASA Neo
 
 ## Cómo viaja el dato
 
-```text
-                  ┌─── Prefect (horarios) ───┐
-Open-Meteo ─┐     ▼                          ▼   ┌─ staging ─ intermediate ─ marts (Star Schema) ─ Metabase
-            ├─ Airbyte ─ MotherDuck (raw) ─ dbt ─┤
-NASA NeoWs ─┘                                    └─ tests y documentación
-```
+![Flujo del dato: Airbyte trae Open-Meteo y NASA NeoWs al schema raw de MotherDuck; dbt lo transforma en staging, intermediate y marts y corre los tests; Metabase lee los marts. Prefect dispara primero el sync y después dbt build.](docs/img/flujo_datos.svg)
 
 **Prefect** marca el ritmo: en el horario de cada fuente dispara su sincronización y, cuando termina bien, corre dbt. De traer los datos se encarga **Airbyte**, con dos [conectores propios](airbyte/README.md#fuentes) hechos en el Connector Builder. Open-Meteo se sincroniza cada hora, porque el pronóstico cambia durante el día, y NeoWs una vez por día a las 07:00 de Paraguay, con una ventana de hoy más 7 días. Las dos sincronizaciones usan Full Refresh | Append: cada corrida agrega filas en lugar de reemplazarlas, así que la base guarda la historia de cada pronóstico y de cada acercamiento.
 
@@ -227,7 +222,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 │   ├── docker-compose.yml     # servicio con el driver de DuckDB
 │   └── queries/               # SQL de cada visualización del dashboard
 ├── docs/                      # evidencia del proyecto, con su README
-│   ├── img/                   # portada y capturas de dbt docs, Airbyte, Prefect, MotherDuck y Metabase
+│   ├── img/                   # portada, diagrama y capturas de dbt docs, Airbyte, Prefect, MotherDuck y Metabase
 │   ├── dbt_build.txt          # salida de dbt build (64 de 64)
 │   └── t7_metabase_dashboard_filtros.pdf   # dashboard con otros filtros
 ├── Makefile                   # atajos: make levantar, verificar y bajar
@@ -243,7 +238,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 
 ### T5.6: DAG generado por dbt docs
 
-dbt docs v2 no muestra el DAG entero en una sola vista legible, así que el DAG va en dos capturas, una por fuente. Los dos caminos se encuentran en `int_horas_utc` y `dim_fecha`, la dimensión conformada que comparten los dos hechos.
+dbt docs v2 no muestra el DAG entero en una sola vista legible, así que el DAG va en dos capturas, una por fuente. Los dos caminos se encuentran en `int_horas_utc` y `dim_fecha`, la dimensión conformada que comparten los dos hechos. El [linaje de los nueve modelos](clear_sky_py/README.md#capas), en una sola vista, está en el README de dbt.
 
 **NASA NeoWs:** raw → staging → intermediate (`int_horas_utc`, `int_asteroide_versiones`) → marts (`dim_fecha`, `dim_asteroide`, `fct_acercamiento_asteroide`).
 

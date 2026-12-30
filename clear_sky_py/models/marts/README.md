@@ -6,6 +6,62 @@ Para saber qué acercamientos se pueden observar, una consulta toma la última v
 
 Los modelos se materializan como tablas en el schema `marts`; la documentación y los tests están en [_marts.yml](_marts.yml).
 
+## Diagrama
+
+```mermaid
+erDiagram
+    dim_ciudad ||--o{ fct_pronostico_por_ciudad : id_ciudad
+    dim_fecha ||--o{ fct_pronostico_por_ciudad : id_fecha
+    dim_fecha ||--o{ fct_acercamiento_asteroide : id_fecha
+    dim_asteroide ||--o{ fct_acercamiento_asteroide : sk_asteroide
+
+    dim_ciudad {
+        varchar id_ciudad PK
+        varchar ciudad
+        double latitud
+        double longitud
+        double elevacion_m
+    }
+    dim_fecha {
+        bigint id_fecha PK
+        date fecha_utc
+        bigint hora_utc
+        timestamp fecha_hora_local
+        boolean es_ventana_observacion
+        date fecha_noche
+    }
+    dim_asteroide {
+        varchar sk_asteroide PK
+        varchar id_asteroide
+        varchar nombre_asteroide
+        double diametro_min_km
+        double diametro_max_km
+        boolean es_potencialmente_peligroso
+        timestamp vigente_desde
+        timestamp vigente_hasta
+        boolean es_actual
+    }
+    fct_pronostico_por_ciudad {
+        varchar id_ciudad FK
+        bigint id_fecha FK
+        timestamp fecha_extraccion
+        double temperatura_celsius
+        double precipitacion_mm
+        double nubosidad_pct
+        boolean es_cielo_despejado
+    }
+    fct_acercamiento_asteroide {
+        varchar sk_asteroide FK
+        bigint id_fecha FK
+        timestamp fecha_hora_acercamiento_utc
+        timestamp fecha_extraccion
+        double distancia_minima_km
+        double velocidad_relativa_kmh
+    }
+```
+
+`dim_asteroide` muestra sus columnas principales; la lista completa está en [_marts.yml](_marts.yml).
+
 ## Modelos
 
 | Modelo | Grano y decisiones |

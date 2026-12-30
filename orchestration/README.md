@@ -10,6 +10,23 @@ Acá se programa el pipeline. [pipeline.py](pipeline.py) sincroniza cada fuente 
 2. **`esperar_sync`** consulta ese job hasta que termina, por defecto cada 30 segundos. Si queda en `incomplete`, sigue esperando: falló un intento, pero Airbyte todavía puede reintentar.
 3. **`construir_dbt`** corre `dbt build` sobre [clear_sky_py](../clear_sky_py/README.md): todos los modelos y todos los tests. La salida queda en los logs de Prefect.
 
+```mermaid
+flowchart TD
+    horario(["Horario del deployment"]) --> disparar["disparar_sync<br/>hasta 2 reintentos"]
+    disparar --> esperar["esperar_sync<br/>consulta el job hasta que termina<br/>hasta 2 reintentos"]
+    esperar -- "succeeded" --> construir["construir_dbt<br/>dbt build<br/>hasta 1 reintento"]
+    esperar -- "failed, cancelled o tiempo agotado" --> falla["Corrida fallida<br/>dbt no corre"]
+    construir -- "todo pasa" --> ok(["Completed"])
+    construir -- "falla un modelo o un test" --> error["Corrida fallida"]
+
+    classDef tarea fill:#1d2d63,stroke:#8fa3da,color:#ffffff
+    classDef exito fill:#ffcf87,stroke:#b8863f,color:#10204a
+    classDef fallo fill:#7a1f2b,stroke:#e08a94,color:#ffffff
+    class disparar,esperar,construir tarea
+    class ok exito
+    class falla,error fallo
+```
+
 ### Reintentos
 
 Cada task se reintenta según cómo puede fallar, con una pausa de 60 segundos:
