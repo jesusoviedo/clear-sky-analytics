@@ -105,3 +105,46 @@ El resultado cambia con cada carga y puede salir vacío, si ningún acercamiento
 - **Singulares:** en [tests/](tests/). Cada uno devuelve filas solo si se rompe la regla que protege; el detalle está en los README de [staging](models/staging/README.md) y [marts](models/marts/README.md).
 
 `dbt build` construye los modelos y corre todos los tests.
+
+## Capturas
+
+### T5.6: DAG generado por dbt docs
+
+dbt docs v2 no muestra el DAG entero en una sola vista legible, así que el DAG va en dos capturas, una por fuente. Los dos caminos se encuentran en `int_horas_utc` y `dim_fecha`, la dimensión conformada que comparten los dos hechos. El [linaje de los nueve modelos](#capas) se ve en una sola vista en «Capas».
+
+**NASA NeoWs:** raw → staging → intermediate (`int_horas_utc`, `int_asteroide_versiones`) → marts (`dim_fecha`, `dim_asteroide`, `fct_acercamiento_asteroide`).
+
+![DAG de NASA NeoWs](../docs/img/t5_6_dag_neows.png)
+
+**Open-Meteo:** raw → staging → intermediate (`int_horas_utc`) → marts (`dim_fecha`, `fct_pronostico_por_ciudad`, `dim_ciudad`).
+
+![DAG de Open-Meteo](../docs/img/t5_6_dag_open_meteo.png)
+
+### T6: resultado de `dbt build`
+
+La tarea 6 pide que todos los tests pasen con `dbt build`. La corrida completa construye los 9 modelos y corre los 55 tests: 64 de 64 nodos con éxito. La salida está guardada, tal como la imprime dbt, en [docs/dbt_build.txt](../docs/dbt_build.txt). Termina así:
+
+```text
+==================== Execution Summary =====================
+Finished 'build' successfully for target 'dev' [23.5s]
+Processed: 9 models | 55 tests
+Summary: 64 total | 64 success
+```
+
+### T6.6: DAG con documentación generada
+
+Como ejemplo de la documentación, `fct_acercamiento_asteroide`. dbt docs v2 la reparte en dos pestañas, así que son dos capturas.
+
+**Pestaña General:** la descripción del modelo (grano, versión SCD 2 vigente en `fecha_extraccion` y deduplicación en las consultas) y su linaje. A la izquierda están los modelos y la fuente de los que depende (`dim_asteroide`, `int_asteroide_versiones`, `stg_nasa_neows__acercamiento_asteroide` y `neo_obtener_lista_asteroide`), y a la derecha, sus 7 tests.
+
+![fct_acercamiento_asteroide: descripción y linaje](../docs/img/t6_6_fct_acercamiento_general.png)
+
+**Pestaña Columns:** las 6 columnas, con su tipo y su descripción.
+
+![fct_acercamiento_asteroide: columnas documentadas](../docs/img/t6_6_fct_acercamiento_columnas.png)
+
+### T7.2: modelos de dbt en MotherDuck
+
+Los nueve modelos están en los schemas `staging`, `intermediate` y `marts`; `staging` y `marts` equivalen a `main_staging` y `main_marts` del enunciado. La consulta también muestra la materialización de cada capa: vistas en staging e intermediate, y tablas en marts. En `raw` están las dos tablas que carga Airbyte.
+
+![Consulta en MotherDuck con las tablas y vistas de cada schema](../docs/img/t7_motherduck_schemas.png)

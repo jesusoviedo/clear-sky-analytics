@@ -1,6 +1,6 @@
 # Documentación
 
-Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/`: las de dbt y MotherDuck se muestran en el [README principal](../README.md) y las de Airbyte y Prefect, en el [README de orchestration](../orchestration/README.md), y las del dashboard, en el [README de metabase](../metabase/README.md#capturas). [t7_metabase_dashboard_filtros.pdf](t7_metabase_dashboard_filtros.pdf) es el dashboard de Metabase exportado con otros valores en los filtros, y [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
+Esta carpeta reúne el material visual del repositorio y la evidencia de las corridas. Las imágenes están en `img/`: las de dbt y MotherDuck se muestran en el [README de clear_sky_py](../clear_sky_py/README.md#capturas), las de Airbyte y Prefect, en el [README de orchestration](../orchestration/README.md), y las del dashboard, en el [README de metabase](../metabase/README.md#capturas). [t7_metabase_dashboard_filtros.pdf](t7_metabase_dashboard_filtros.pdf) es el dashboard de Metabase exportado con otros valores en los filtros, y [dbt_build.txt](dbt_build.txt) guarda la salida completa de `dbt build`: 64 de 64 nodos con éxito.
 
 | Imagen | Qué muestra |
 |---|---|

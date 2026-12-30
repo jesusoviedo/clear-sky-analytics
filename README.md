@@ -48,7 +48,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 
 **Dashboard: ver la respuesta.** En Metabase, el dashboard «Observación de asteroides» lee los marts y muestra cuántos acercamientos se pueden observar, desde qué ciudad y en qué noches conviene salir, con filtros de noche y ciudad (T7.4 y T7.5). El SQL de cada visualización y las capturas están en el [README de metabase](metabase/README.md).
 
-**Documentación: el mapa del pipeline.** Los nueve modelos y todas sus columnas están descritos en los `.yml` (T6.5). dbt docs dibuja con eso el DAG y el linaje de columnas. Las capturas están más abajo (T5.6 y T6.6).
+**Documentación: el mapa del pipeline.** Los nueve modelos y todas sus columnas están descritos en los `.yml` (T6.5). dbt docs dibuja con eso el DAG y el linaje de columnas. Las [capturas](clear_sky_py/README.md#capturas) (T5.6 y T6.6) están en el README de dbt.
 
 <details>
 <summary>Checklist de consignas de la tarea 5 (T5.1–T5.6)</summary>
@@ -60,7 +60,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | T5.3 | [int_asteroide_versiones.sql](clear_sky_py/models/intermediate/int_asteroide_versiones.sql), [int_horas_utc.sql](clear_sky_py/models/intermediate/int_horas_utc.sql) |
 | T5.4 | Star Schema: [dim_ciudad.sql](clear_sky_py/models/marts/dim_ciudad.sql), [dim_fecha.sql](clear_sky_py/models/marts/dim_fecha.sql), [dim_asteroide.sql](clear_sky_py/models/marts/dim_asteroide.sql), [fct_pronostico_por_ciudad.sql](clear_sky_py/models/marts/fct_pronostico_por_ciudad.sql), [fct_acercamiento_asteroide.sql](clear_sky_py/models/marts/fct_acercamiento_asteroide.sql) |
 | T5.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml) |
-| T5.6 | [t5_6_dag_neows.png](docs/img/t5_6_dag_neows.png), [t5_6_dag_open_meteo.png](docs/img/t5_6_dag_open_meteo.png) (ver «Capturas») |
+| T5.6 | [t5_6_dag_neows.png](docs/img/t5_6_dag_neows.png), [t5_6_dag_open_meteo.png](docs/img/t5_6_dag_open_meteo.png) (ver [capturas](clear_sky_py/README.md#capturas)) |
 </details>
 
 <details>
@@ -73,7 +73,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | T6.3 | 4 tests en [_marts.yml](clear_sky_py/models/marts/_marts.yml): `expect_table_row_count_to_equal` (`dim_ciudad`), `expect_column_values_to_be_between` (`dim_fecha.hora_utc` y `fct_pronostico_por_ciudad.nubosidad_pct`), `expect_column_values_to_be_of_type` (`dim_fecha.id_fecha`) |
 | T6.4 | [assert_raw_neo_sin_api_key.sql](clear_sky_py/tests/assert_raw_neo_sin_api_key.sql), [assert_om_hourly_units_esperadas.sql](clear_sky_py/tests/assert_om_hourly_units_esperadas.sql), [assert_stg_om_168_horas_por_registro.sql](clear_sky_py/tests/assert_stg_om_168_horas_por_registro.sql), [assert_dim_fecha_tabla_3.sql](clear_sky_py/tests/assert_dim_fecha_tabla_3.sql), [assert_dim_fecha_sin_huecos.sql](clear_sky_py/tests/assert_dim_fecha_sin_huecos.sql), [assert_dim_asteroide_scd2_valido.sql](clear_sky_py/tests/assert_dim_asteroide_scd2_valido.sql), [assert_fct_acercamiento_sin_perdidas.sql](clear_sky_py/tests/assert_fct_acercamiento_sin_perdidas.sql), [assert_fct_pronostico_cielo_despejado.sql](clear_sky_py/tests/assert_fct_pronostico_cielo_despejado.sql) |
 | T6.5 | [_sources.yml](clear_sky_py/models/staging/_sources.yml), [_staging.yml](clear_sky_py/models/staging/_staging.yml), [_intermediate.yml](clear_sky_py/models/intermediate/_intermediate.yml), [_marts.yml](clear_sky_py/models/marts/_marts.yml) |
-| T6.6 | [t6_6_fct_acercamiento_general.png](docs/img/t6_6_fct_acercamiento_general.png), [t6_6_fct_acercamiento_columnas.png](docs/img/t6_6_fct_acercamiento_columnas.png) (ver «Capturas») |
+| T6.6 | [t6_6_fct_acercamiento_general.png](docs/img/t6_6_fct_acercamiento_general.png), [t6_6_fct_acercamiento_columnas.png](docs/img/t6_6_fct_acercamiento_columnas.png) (ver [capturas](clear_sky_py/README.md#capturas)) |
 | T6: todos los tests pasan | [docs/dbt_build.txt](docs/dbt_build.txt): 64 de 64 nodos con éxito |
 </details>
 
@@ -83,7 +83,7 @@ Esta sección sigue el pipeline de punta a punta y señala dónde se cumple cada
 | Consigna | Archivo |
 |---|---|
 | T7.1 | Airbyte: connections a MotherDuck funcionando. El enunciado pide MySQL como fuente; con el visto bueno del profesor, se usan las dos APIs de la tarea 3, Open-Meteo y NASA NeoWs. [README de airbyte](airbyte/README.md), [open_meteo.yaml](airbyte/connectors/open_meteo.yaml), [nasa_neows.yaml](airbyte/connectors/nasa_neows.yaml), [t7_airbyte_connections_manual.png](docs/img/t7_airbyte_connections_manual.png), [t7_airbyte_timeline_neows.png](docs/img/t7_airbyte_timeline_neows.png), [t7_airbyte_timeline_open_meteo.png](docs/img/t7_airbyte_timeline_open_meteo.png) |
-| T7.2 | dbt: modelos en `main_staging` y `main_marts` ejecutándose. Acá son los schemas `staging` y `marts`, por la macro [generate_schema_name.sql](clear_sky_py/macros/generate_schema_name.sql); se mantuvieron así porque vienen del diseño de las tareas 4 a 6. [clear_sky_py/](clear_sky_py/README.md), [t7_prefect_logs_dbt.png](docs/img/t7_prefect_logs_dbt.png), [dbt_build.txt](docs/dbt_build.txt), [t7_motherduck_schemas.png](docs/img/t7_motherduck_schemas.png) (ver «Capturas») |
+| T7.2 | dbt: modelos en `main_staging` y `main_marts` ejecutándose. Acá son los schemas `staging` y `marts`, por la macro [generate_schema_name.sql](clear_sky_py/macros/generate_schema_name.sql); se mantuvieron así porque vienen del diseño de las tareas 4 a 6. [clear_sky_py/](clear_sky_py/README.md), [t7_prefect_logs_dbt.png](docs/img/t7_prefect_logs_dbt.png), [dbt_build.txt](docs/dbt_build.txt), [t7_motherduck_schemas.png](docs/img/t7_motherduck_schemas.png) (ver [capturas](clear_sky_py/README.md#capturas)) |
 | T7.3 | Prefect: pipeline completo, con el `.env` configurado. [pipeline.py](orchestration/pipeline.py), [.env.example](.env.example), [README de orchestration](orchestration/README.md), [t7_env.png](docs/img/t7_env.png) |
 | T7.4 | [Metabase](metabase/README.md): dashboard con 5 visualizaciones y 2 filtros. [docker-compose.yml](metabase/docker-compose.yml), [queries/](metabase/queries/README.md) |
 | T7.5 | Capturas de Prefect con una ejecución exitosa: [t7_prefect_flow_run.png](docs/img/t7_prefect_flow_run.png), [t7_prefect_deployments.png](docs/img/t7_prefect_deployments.png), [t7_prefect_serve.png](docs/img/t7_prefect_serve.png), [t7_prefect_runs.png](docs/img/t7_prefect_runs.png), [t7_prefect_dashboard.png](docs/img/t7_prefect_dashboard.png) (dashboard de Prefect). Dashboard de Metabase: [t7_metabase_dashboard_1.png](docs/img/t7_metabase_dashboard_1.png), [t7_metabase_dashboard_2.png](docs/img/t7_metabase_dashboard_2.png), [t7_metabase_dashboard_3.png](docs/img/t7_metabase_dashboard_3.png), y con otros filtros, [t7_metabase_dashboard_filtros.pdf](docs/t7_metabase_dashboard_filtros.pdf) |
@@ -193,7 +193,7 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 | Componente | Tecnología | Qué explica su README |
 |---|---|---|
 | [airbyte/](airbyte/README.md) | Airbyte | Instalación, conectores, destino y connections |
-| [clear_sky_py/](clear_sky_py/README.md) | dbt y MotherDuck | Conexión, comandos, macros y tests |
+| [clear_sky_py/](clear_sky_py/README.md) | dbt y MotherDuck | Conexión, comandos, macros, tests y capturas |
 | [models/staging/](clear_sky_py/models/staging/README.md) | dbt | Fuentes crudas y cómo se ordenan |
 | [models/intermediate/](clear_sky_py/models/intermediate/README.md) | dbt | Versiones de los asteroides y serie de horas |
 | [models/marts/](clear_sky_py/models/marts/README.md) | dbt | Star Schema, reglas de negocio y limitaciones |
@@ -240,51 +240,6 @@ El `compile` con `--static-analysis strict --generate-info-schema` es necesario:
 ├── LICENSE
 └── README.md
 ```
-
-## Capturas
-
-### T5.6: DAG generado por dbt docs
-
-dbt docs v2 no muestra el DAG entero en una sola vista legible, así que el DAG va en dos capturas, una por fuente. Los dos caminos se encuentran en `int_horas_utc` y `dim_fecha`, la dimensión conformada que comparten los dos hechos. El [linaje de los nueve modelos](clear_sky_py/README.md#capas), en una sola vista, está en el README de dbt.
-
-**NASA NeoWs:** raw → staging → intermediate (`int_horas_utc`, `int_asteroide_versiones`) → marts (`dim_fecha`, `dim_asteroide`, `fct_acercamiento_asteroide`).
-
-![DAG de NASA NeoWs](docs/img/t5_6_dag_neows.png)
-
-**Open-Meteo:** raw → staging → intermediate (`int_horas_utc`) → marts (`dim_fecha`, `fct_pronostico_por_ciudad`, `dim_ciudad`).
-
-![DAG de Open-Meteo](docs/img/t5_6_dag_open_meteo.png)
-
-### T6: resultado de `dbt build`
-
-La tarea 6 pide que todos los tests pasen con `dbt build`. La corrida completa construye los 9 modelos y corre los 55 tests: 64 de 64 nodos con éxito. La salida está guardada, tal como la imprime dbt, en [docs/dbt_build.txt](docs/dbt_build.txt). Termina así:
-
-```text
-==================== Execution Summary =====================
-Finished 'build' successfully for target 'dev' [23.5s]
-Processed: 9 models | 55 tests
-Summary: 64 total | 64 success
-```
-
-### T6.6: DAG con documentación generada
-
-Como ejemplo de la documentación, `fct_acercamiento_asteroide`. dbt docs v2 la reparte en dos pestañas, así que son dos capturas.
-
-**Pestaña General:** la descripción del modelo (grano, versión SCD 2 vigente en `fecha_extraccion` y deduplicación en las consultas) y su linaje. A la izquierda están los modelos y la fuente de los que depende (`dim_asteroide`, `int_asteroide_versiones`, `stg_nasa_neows__acercamiento_asteroide` y `neo_obtener_lista_asteroide`), y a la derecha, sus 7 tests.
-
-![fct_acercamiento_asteroide: descripción y linaje](docs/img/t6_6_fct_acercamiento_general.png)
-
-**Pestaña Columns:** las 6 columnas, con su tipo y su descripción.
-
-![fct_acercamiento_asteroide: columnas documentadas](docs/img/t6_6_fct_acercamiento_columnas.png)
-
-### T7.2: modelos de dbt en MotherDuck
-
-Los nueve modelos están en los schemas `staging`, `intermediate` y `marts`; `staging` y `marts` equivalen a `main_staging` y `main_marts` del enunciado. La consulta también muestra la materialización de cada capa: vistas en staging e intermediate, y tablas en marts. En `raw` están las dos tablas que carga Airbyte.
-
-![Consulta en MotherDuck con las tablas y vistas de cada schema](docs/img/t7_motherduck_schemas.png)
-
-Las capturas de Airbyte y Prefect están en el [README de orchestration](orchestration/README.md), las del dashboard en el [README de metabase](metabase/README.md#capturas), y la lista de todas las imágenes, en el [README de docs](docs/README.md).
 
 ## Próximos pasos
 
